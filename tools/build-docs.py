@@ -65,25 +65,53 @@ def changelog():
     return "\n".join(x for x in out if x)
 
 
-def skill_rows(items):
+MANUAL = "<strong>phải gõ</strong>"
+AUTO = "<strong>tự chạy</strong>"
+
+SKILL_VI = {
+    "web-feature": "web: làm màn hình hoặc module mới theo module chuẩn, đưa kế hoạch file và chờ duyệt",
+    "web-review": "web: review thay đổi chưa commit so với module chuẩn (chỉ đọc, có kiểm tra BLOCKLIST)",
+    "web-onboard-project": "web: quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)",
+    "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
+    "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
+    "feedback": "tạo một khối góp ý đã làm sạch để gửi người duy trì",
+    "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",
+}
+AGENT_VI = {
+    "code-reviewer": "review các thay đổi hiện tại, so với module chuẩn hoặc module tương tự",
+    "verifier": "kiểm chứng lại việc đã làm: chạy lint, typecheck, build, test và báo kết quả thật",
+    "security-reviewer": "rà soát bảo mật: phân quyền, injection, bí mật trong code, lỗi OWASP",
+    "qa-tester": "viết và chạy test theo quy ước test của repo",
+}
+
+
+def badge(name):
+    return '<span class="badge%s">%s</span>' % (" auto" if name == AUTO else "", name)
+
+
+def listed_rows(items, vi_map, prefix):
     rows = []
-    for s in items:
-        arg = " <em>%s</em>" % E(s["hint"]) if s["hint"] else ""
-        rows.append("<tr><td><code>/canon:%s</code>%s</td><td>%s</td></tr>" % (E(s["name"]), arg, E(s["description"])))
+    for name, manual, read_only in items:
+        text = vi_map.get(name, "")
+        if read_only:
+            text += " (chỉ đọc)"
+        rows.append("<tr><td><code>%s%s</code> %s</td><td>%s</td></tr>" % (prefix, E(name), badge(MANUAL if manual else AUTO), E(text)))
     return "\n".join(rows)
 
 
 def build():
     plugin = json.loads(read(os.path.join(ROOT, "plugin", ".claude-plugin", "plugin.json")))
-    sk = skills()
-    auto = [s for s in sk if not s["manual"]]
-    agent_rows = "".join(
-        "<tr><td><code>canon:%s</code></td><td>%s%s</td></tr>" % (E(n), E(d), " <em>(chỉ đọc)</em>" if ro else "")
-        for n, d, ro in agents()
-    )
-    auto_rows = skill_rows(auto) or "<tr><td colspan='2'>Không có.</td></tr>"
-    return TEMPLATE.format(version=E(plugin.get("version", "?")), agents=agent_rows,
-                           auto_skills=auto_rows, changelog=changelog())
+    sk = [(s["name"], s["manual"], False) for s in skills()]
+    order = list(SKILL_VI)
+    sk.sort(key=lambda x: order.index(x[0]) if x[0] in order else len(order))
+    ag = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "plugin", "*", "agents", "*.md"))):
+        fm = frontmatter(read(p))
+        ag.append((fm.get("name", ""), False, "disallowedTools" in fm))
+    ag_order = list(AGENT_VI)
+    ag.sort(key=lambda x: ag_order.index(x[0]) if x[0] in ag_order else len(ag_order))
+    return TEMPLATE.format(version=E(plugin.get("version", "?")), skill_rows=listed_rows(sk, SKILL_VI, "/canon:"),
+                           agent_rows=listed_rows(ag, AGENT_VI, "canon:"), changelog=changelog())
 
 
 TEMPLATE = """<!doctype html>
@@ -105,6 +133,8 @@ pre {{ background:var(--code); border:1px solid var(--line); border-radius:6px; 
 table {{ width:100%; border-collapse:collapse; margin:8px 0; }} td {{ border-top:1px solid var(--line); padding:8px 6px; vertical-align:top; }} td:first-child {{ white-space:nowrap; }}
 .note {{ border-left:3px solid var(--accent); padding:4px 14px; color:var(--muted); }}
 h4 {{ margin:1.2rem 0 .4rem; font-size:1rem; }}
+.badge {{ display:inline-block; font-size:.75em; padding:0 6px; border:1px solid var(--line); border-radius:10px; color:var(--muted); white-space:nowrap; }}
+.badge.auto {{ border-color:var(--accent); color:var(--accent); }}
 </style>
 </head>
 <body>
@@ -134,59 +164,73 @@ h4 {{ margin:1.2rem 0 .4rem; font-size:1rem; }}
 <p><strong>Xem version hiện tại:</strong> dòng <code>canon &lt;version&gt; | …</code> ở đầu ngữ cảnh mỗi phiên, hoặc tab <strong>Installed</strong> trong <code>/plugin</code>. Cập nhật thủ công: trong Terminal chạy <code>claude plugin marketplace update canon</code> rồi <code>claude plugin update canon@canon</code>, sau đó khởi động lại Claude Code.</p>
 
 <h2 id="kit">3. Tạo kit cho dự án</h2>
-<p>Kit cho canon biết dự án của bạn ánh xạ vào module chuẩn thế nào: file thật cho từng thành phần dùng chung, nơi đăng ký route/menu/quyền, lệnh lint và build, và các chỗ dự án khác chuẩn (không được chép). Hiện chỉ có onboard cho <strong>web</strong>.</p>
+<p>Kit cho canon biết dự án của bạn ánh xạ vào module chuẩn của stack thế nào: file thật cho từng thành phần dùng chung, nơi đăng ký, lệnh kiểm tra/build, và các chỗ dự án khác chuẩn (không được chép). Mọi stack theo <strong>cùng một mẫu</strong>:</p>
+<pre><code>/canon:&lt;stack&gt;-onboard-project</code></pre>
 <ol>
-<li>Mở repo web trong Claude Code, chạy <code>/canon:web-onboard-project</code>. Repo nhiều app: cho biết app cần onboard.</li>
+<li>Mở repo trong Claude Code, chạy lệnh onboard của stack (ví dụ <code>/canon:web-onboard-project</code>). Repo nhiều app: cho biết app cần onboard.</li>
 <li>Claude quét repo (chỉ đọc) và hiện <strong>bản xem trước</strong>: bảng ánh xạ, file đăng ký, lệnh, chỗ khác chuẩn.</li>
 <li>Duyệt thì Claude mới <strong>lưu</strong> kit. Lệnh chạy lại được: cùng repo thì cập nhật đúng kit cũ, không tạo trùng.</li>
 </ol>
-<p><strong>Kit nằm ở đâu:</strong> thư mục dữ liệu riêng của plugin, <code>~/.claude/plugins/data/&lt;plugin&gt;/kits/web/&lt;repo&gt;/</code> (3 file <code>rules.md</code>, <code>deviations.md</code>, <code>meta.json</code>), <strong>không ghi vào repo</strong>. Kit được giữ khi cập nhật plugin và <strong>bị xoá khi gỡ plugin</strong>.</p>
-<p><strong>Khi nào chạy lại:</strong> khi cấu trúc repo đổi nhiều (đổi file dùng chung, nơi đăng ký route/menu, lệnh build). Sửa nhỏ không cần.</p>
+<p><strong>Kit nằm ở đâu:</strong> thư mục dữ liệu riêng của plugin, <code>~/.claude/plugins/data/&lt;plugin&gt;/kits/&lt;stack&gt;/&lt;repo&gt;/</code> (3 file <code>rules.md</code>, <code>deviations.md</code>, <code>meta.json</code>), <strong>không ghi vào repo</strong>. Kit được giữ khi cập nhật plugin và <strong>bị xoá khi gỡ plugin</strong>. Từ phiên sau, kit tự được nạp khi git remote hoặc tên thư mục khớp.</p>
+<p><strong>Khi nào chạy lại:</strong> khi cấu trúc repo đổi nhiều (đổi file dùng chung, nơi đăng ký, lệnh build). Sửa nhỏ không cần.</p>
 <p><strong>Biết kit đã được nạp:</strong> xem dòng đầu ngữ cảnh đầu phiên, ví dụ <code>canon {version} | stacks: web | kit: web/&lt;repo&gt;</code>. Nếu thấy <code>kit: none</code> thì chưa có kit, hoặc git remote và tên thư mục không khớp.</p>
+<h3>Tình trạng theo stack</h3>
+<table>
+<tr><td>Web (React)</td><td><strong>Sẵn sàng</strong> — <code>/canon:web-onboard-project</code></td></tr>
+<tr><td>Backend (.NET)</td><td>Chưa build — chỉ dùng quy tắc chung và hook bảo vệ; chưa có onboard</td></tr>
+<tr><td>Flutter</td><td>Chưa build — chỉ dùng quy tắc chung và hook bảo vệ; chưa có onboard</td></tr>
+<tr><td>Android</td><td>Chưa build — chỉ dùng quy tắc chung và hook bảo vệ; chưa có onboard</td></tr>
+</table>
 <p class="note">Kit không chứa bí mật, giá trị môi trường, địa chỉ máy chủ thật hay đoạn code chép từ dự án.</p>
 
 <h2 id="daily">4. Dùng hằng ngày</h2>
-<p>Gõ <code>/canon:&lt;tên&gt;</code> trong phiên Claude Code của repo.</p>
+<p>Mọi stack theo <strong>cùng một mẫu lệnh</strong>: <code>/canon:&lt;stack&gt;-feature</code> để làm mới, <code>/canon:&lt;stack&gt;-review</code> để review, <code>/canon:&lt;stack&gt;-onboard-project</code> để tạo kit (mục 3). Tình trạng từng stack: xem bảng ở mục 3. Hiện chỉ <strong>web</strong> có đủ ba lệnh.</p>
+<p><strong>Stack và quy tắc luôn được nhận diện và chèn đầu phiên</strong> (mục 6). Vì vậy khi bạn chỉ mô tả một tính năng, Claude <em>có thể</em> tự dùng skill feature của stack, nhưng <strong>không đảm bảo</strong>. Muốn chắc chắn, hãy gõ lệnh, ví dụ <code>/canon:web-feature &lt;yêu cầu&gt;</code>. Kể cả khi skill không được dùng, quy tắc đã chèn vẫn áp dụng.</p>
 
-<h3>Web (React)</h3>
-<h4>Làm màn hình mới: <code>/canon:web-feature</code></h4>
+<h3>Web (React) — ví dụ đang dùng được</h3>
+<h4>Làm màn hình mới: <code>/canon:web-feature &lt;yêu cầu&gt;</code> — <span class="badge auto"><strong>tự chạy</strong></span> (không đảm bảo: muốn chắc thì gõ lệnh)</h4>
 <pre><code>/canon:web-feature trang danh sách sản phẩm: bộ lọc từ khoá, lọc trạng thái, hộp thoại thêm/sửa
 Thêm màn hình quản lý danh mục theo module chuẩn</code></pre>
 <p>Canon đọc quy tắc web và module chuẩn, đọc kit của repo (nếu có). Trước khi ghi file nó đưa <strong>kế hoạch file</strong> (cây file, mỗi file soi theo file mẫu nào, field và endpoint thật, nơi đăng ký quyền/menu/route) và <strong>chờ bạn duyệt</strong>. Sau đó nó viết theo đúng thứ tự mẫu, chạy các kiểm tra <code>BLOCKLIST</code> và lệnh lint/build của repo, rồi báo kết quả thật. Gặp thứ module chuẩn không có mẫu (xoá, trạng thái rỗng, test…) thì nó dừng hỏi.</p>
-<h4>Review thay đổi: <code>/canon:web-review</code></h4>
+<h4>Review thay đổi: <code>/canon:web-review</code> — <span class="badge"><strong>phải gõ</strong></span></h4>
 <pre><code>/canon:web-review</code></pre>
 <p>Chỉ đọc. Nó xét <strong>thay đổi chưa commit</strong> (staged + unstaged so với <code>HEAD</code>, cộng file chưa theo dõi), không xét commit cũ. Nó so cấu trúc với module chuẩn hoặc module tương tự, chạy mọi lệnh grep và đo kích thước trong <code>BLOCKLIST</code> ở bước cuối, rồi báo theo mức <strong>Blocker / Should fix / Nit</strong> dạng <code>file:line — quy tắc — cách sửa</code>, kèm kết luận một dòng. Nếu kit có lệnh typecheck/lint, nó chạy thêm và báo kết quả thật.</p>
 
-<h3>Backend (.NET)</h3>
-<p>Hiện chỉ dùng <strong>quy tắc chung</strong> của canon và <strong>hook bảo vệ</strong> (xem mục 6). Bộ quy tắc, mẫu và skill riêng cho backend sẽ có sau.</p>
-<h3>Flutter</h3>
-<p>Hiện chỉ dùng <strong>quy tắc chung</strong> của canon và <strong>hook bảo vệ</strong>. Bộ riêng cho Flutter sẽ có sau.</p>
-<h3>Android</h3>
-<p>Hiện chỉ dùng <strong>quy tắc chung</strong> của canon và <strong>hook bảo vệ</strong>. Bộ riêng cho Android sẽ có sau.</p>
-
-<h3>Lệnh dùng chung (mọi stack)</h3>
+<h3>Tất cả lệnh và subagent</h3>
+<p><span class="badge auto"><strong>tự chạy</strong></span>: Claude có thể tự chọn dùng khi phù hợp. <span class="badge"><strong>phải gõ</strong></span>: chỉ chạy khi bạn gõ lệnh. Cách gọi subagent: nói rõ trong câu, ví dụ "dùng <code>canon:verifier</code> kiểm tra lại".</p>
 <table>
-<tr><td><code>/canon:debug-systematically</code></td><td>Quy trình tìm nguyên nhân gốc cho lỗi, test fail, hành vi lạ. Claude cũng tự gọi khi phù hợp.</td></tr>
-<tr><td><code>/canon:safe-git-commit</code></td><td>Chỉ stage và commit các thay đổi thuộc việc đang làm, với thông điệp gọn.</td></tr>
-<tr><td><code>/canon:guide</code></td><td>Tóm tắt nhanh canon và các lệnh ngay trong chat, kèm liên kết tới trang này.</td></tr>
+<tr><td><strong>Skill</strong></td><td></td></tr>
+{skill_rows}
+<tr><td><strong>Subagent</strong></td><td></td></tr>
+{agent_rows}
 </table>
 
-<h2 id="feedback">5. Gửi góp ý</h2>
-<p>Khi agent làm sai, hoặc quy tắc chưa đúng, bạn sửa lại cho đúng rồi chạy:</p>
-<pre><code>/canon:feedback web &lt;mô tả ngắn điều đã sai&gt;</code></pre>
-<p>Canon hỏi stack nếu chưa rõ, và hỏi có được đọc diff của bản sửa của bạn không (chỉ lệnh git đọc). Kết quả là <strong>một khối markdown đã làm sạch</strong>: phiên bản canon, stack, agent đã làm gì sai, cách đúng, đề xuất sửa ở file nào và một ví dụ tối thiểu. Tên dự án, công ty, repo, đường dẫn, URL, bí mật và dữ liệu cá nhân đều bị loại. Khối này chỉ hiển thị để bạn xem rồi <strong>sao chép gửi cho người duy trì canon</strong>; canon không gửi gì, không ghi file, không đụng git.</p>
+<h3>Lệnh dùng chung (mọi stack)</h3>
+<ul>
+<li><code>/canon:debug-systematically</code> — <span class="badge auto"><strong>tự chạy</strong></span>: Claude tự dùng khi có lỗi, test fail, hoặc bản sửa trước không hiệu quả; quy trình tìm nguyên nhân gốc rồi sửa nhỏ nhất. Muốn ép dùng, gõ <code>/canon:debug-systematically</code>.</li>
+<li><code>/canon:safe-git-commit</code> — <span class="badge"><strong>phải gõ</strong></span>: chỉ chạy khi bạn gõ. Nó chỉ commit các file thuộc việc đang làm, với thông điệp gọn, và không push, và không dùng <code>--no-verify</code> trừ khi bạn đồng ý. Canon không tự commit nếu bạn không yêu cầu.</li>
+<li><code>/canon:guide</code> — <span class="badge"><strong>phải gõ</strong></span>: tóm tắt các lệnh của canon ngay trong chat, kèm liên kết tới trang này.</li>
+</ul>
+
+<h2 id="feedback">5. Gửi góp ý — <code>/canon:feedback</code></h2>
+<p>Khi agent làm sai, hoặc quy tắc chưa đúng, bạn sửa lại cho đúng rồi chạy <code>/canon:feedback</code>. Lệnh dùng được cho <strong>mọi stack và cho quy tắc chung</strong>. Nếu <strong>bỏ qua stack</strong>, canon lấy stack từ dòng đầu ngữ cảnh của phiên (hỏi thêm nếu vẫn chưa rõ).</p>
+<pre><code>/canon:feedback &lt;stack&gt; &lt;mô tả ngắn điều đã sai&gt;</code></pre>
+<table>
+<tr><td>Web</td><td><code>/canon:feedback web bảng mới tự tính số thứ tự theo trang, phải là index + 1</code></td></tr>
+<tr><td>Backend (.NET)</td><td><code>/canon:feedback be service trả lỗi nuốt exception thay vì để middleware xử lý</code></td></tr>
+<tr><td>Flutter</td><td><code>/canon:feedback flutter màn hình mới gọi API thẳng trong widget</code></td></tr>
+<tr><td>Android</td><td><code>/canon:feedback android tạo lớp mới thay vì dùng lớp nền có sẵn</code></td></tr>
+<tr><td>Quy tắc chung</td><td><code>/canon:feedback core agent sửa thêm file ngoài danh sách đã duyệt</code></td></tr>
+</table>
+<p>Canon hỏi có được đọc diff của bản sửa của bạn không (chỉ lệnh git đọc). Kết quả là <strong>một khối markdown đã làm sạch</strong>: phiên bản canon, stack, agent đã làm gì sai, cách đúng, đề xuất sửa ở file nào và một ví dụ tối thiểu. Tên dự án, công ty, repo, đường dẫn, URL, bí mật và dữ liệu cá nhân đều bị loại. Khối này chỉ hiển thị để bạn xem rồi <strong>sao chép gửi cho người duy trì canon</strong>; canon không gửi gì, không ghi file, không đụng git.</p>
 
 <h2 id="system">6. Hệ thống tự chạy</h2>
 <p>Không cần làm gì: những phần này tự chạy hoặc được Claude tự chọn.</p>
 <ul>
 <li><strong>Chèn quy tắc luôn bật:</strong> đầu mỗi phiên (và khi subagent <code>canon:*</code> bắt đầu) canon chèn bộ quy tắc chung gọn, quy tắc của stack nhận diện được (hiện: web) và kit của repo nếu có. File chi tiết chỉ được đọc khi việc đang làm cần đến. Repo backend, Flutter, Android được báo "no rules yet".</li>
+<li><strong>Subagent và skill tự chọn:</strong> 4 subagent (<code>canon:code-reviewer</code>, <code>canon:verifier</code>, <code>canon:security-reviewer</code>, <code>canon:qa-tester</code>) và các skill có nhãn "tự chạy" ở bảng mục 4; danh sách đầy đủ ở đó.</li>
 <li><strong>Hook bảo vệ:</strong> <strong>chặn</strong> đọc file bí mật (<code>.env*</code> trừ <code>.env.example/.sample/.template/.dist</code>, <code>local.properties</code>, <code>key.properties</code>, <code>id_rsa</code>, <code>id_ed25519</code>, <code>*.keystore</code>, <code>*.jks</code>, <code>*.p12</code>, <code>*.pfx</code>, <code>*.pem</code>, <code>*.key</code>). <strong>Hỏi bạn</strong> trước các lệnh có thể mất việc chưa commit hoặc đẩy code: <code>git push --force</code>, <code>reset --hard</code>, <code>reset &lt;path&gt;</code>, <code>git clean</code>, <code>--no-verify</code>, <code>checkout</code>/<code>restore</code>/<code>stash</code> file, <code>switch --discard-changes</code>, <code>git show &lt;rev&gt;:&lt;file&gt; &gt; &lt;file&gt;</code>, và <code>rm -rf</code> ngoài <code>/tmp</code> và ngoài thư mục build (<code>dist</code>, <code>build</code>, <code>node_modules/.cache</code>). Nếu hook lỗi, lệnh được cho chạy tiếp.</li>
 </ul>
-<h3>Subagent</h3>
-<table>{agents}</table>
-<h3>Skill Claude tự gọi khi phù hợp</h3>
-<table>{auto_skills}</table>
-
 <h2 id="uninstall">7. Gỡ cài đặt</h2>
 <p>Trong Terminal:</p>
 <pre><code>claude plugin uninstall canon@canon
@@ -195,6 +239,7 @@ claude plugin marketplace remove canon</code></pre>
 
 <h2 id="changelog">Changelog</h2>
 {changelog}
+<p class="note">Dành cho người phát triển canon: xem <a href="https://github.com/quocvan1999/canon/blob/main/README.md">README.md</a> trong repo.</p>
 </main>
 </body>
 </html>

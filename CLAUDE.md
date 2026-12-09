@@ -2,7 +2,7 @@
 
 canon is a Claude Code plugin of coding standards. Only `plugin/` is shipped (marketplace `source`). Everything else here is for developing canon: this file, `.claude/`, `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `.claude-plugin/marketplace.json`.
 
-Rules for every change: public-safe (no company, customer, project, repo, module or entity names; no real paths, URLs or secrets; generic example names like `products`), lean (shortest wording that stays correct, no duplication), English everywhere except the generated `docs/index.html`. The maintainer does all git; never stage, commit or push.
+Rules for every change: public-safe (no company, customer, project, repo, module or entity names; no real paths, URLs or secrets; generic example names like `products`), lean (shortest wording that stays correct, no duplication), English everywhere except the Vietnamese developer guide `README.md` and the generated `docs/index.html`. The maintainer does all git; never stage, commit or push.
 
 ## Map
 ```
@@ -48,7 +48,7 @@ Stacks: `web` is built. `be`, `flutter`, `android` hold only a README until buil
 5. Keep `core.md` + `web.md` budget in mind: a new stack's compact file is injected only when that stack is detected, so the per-session cost stays about the same.
 
 ## Checks and release
-- `python3 tools/check.py`: JSON parse, manifest paths, version match, size limits, secret patterns, Vietnamese only in the guide, and forbidden names from a local denylist file (`~/.canon-denylist`, one word per line, kept outside this repo).
+- `python3 tools/check.py`: JSON parse, manifest paths, version match, size limits, secret patterns, Vietnamese only in the developer guide and the user guide, and forbidden names from a local denylist file (`~/.canon-denylist`, one word per line, kept outside this repo).
 - `claude plugin validate --strict plugin` and `claude plugin validate --strict .` when `claude` is installed.
 - `docs/index.html` is generated: edit `tools/build-docs.py`, a skill/agent description or `CHANGELOG.md`, then run `python3 tools/build-docs.py`. Never hand-edit it.
 - Release with `/release`: it bumps both versions, writes the CHANGELOG entry, rebuilds the docs, runs the checks and prints the git commands for the maintainer.

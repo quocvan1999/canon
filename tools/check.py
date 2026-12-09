@@ -20,7 +20,7 @@ GENERIC = [
     ("url with credentials", re.compile(r"[a-z]+://[^/\s:@]+:[^/\s@]+@")),
 ]
 VI_CHARS = re.compile("[\u0102\u0103\u00c2\u00e2\u00ca\u00ea\u00d4\u00f4\u01a0\u01a1\u01af\u01b0\u0110\u0111\u1ea0-\u1ef9]")
-VI_ALLOWED = {"docs/index.html", "tools/build-docs.py", ".claude-plugin/marketplace.json", "plugin/.claude-plugin/plugin.json", "LICENSE"}
+VI_ALLOWED = {"docs/index.html", "tools/build-docs.py", ".claude-plugin/marketplace.json", "plugin/.claude-plugin/plugin.json", "LICENSE", "README.md"}
 BINARY_EXT = {".png", ".jpg", ".gif", ".ico", ".tgz", ".zip"}
 
 
