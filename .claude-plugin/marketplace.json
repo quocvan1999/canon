@@ -1,0 +1,15 @@
+{
+  "name": "canon",
+  "description": "Coding standards for Claude Code: copy the standard module, write the minimum code.",
+  "owner": {
+    "name": "Quốc Văn"
+  },
+  "plugins": [
+    {
+      "name": "canon",
+      "source": "./plugin",
+      "description": "Core rules, safety guard, review agents and the web standard module.",
+      "version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# canon: developer guide (repo only, not shipped)
+
+canon is a Claude Code plugin of coding standards. Only `plugin/` is shipped (marketplace `source`). Everything else here is for developing canon: this file, `.claude/`, `tools/`, `docs/`, `README.md`, `CHANGELOG.md`, `.claude-plugin/marketplace.json`.
+
+Rules for every change: public-safe (no company, customer, project, repo, module or entity names; no real paths, URLs or secrets; generic example names like `products`), lean (shortest wording that stays correct, no duplication), English everywhere except the generated `docs/index.html`. The maintainer does all git; never stage, commit or push.
+
+## Map
+```
+plugin/.claude-plugin/plugin.json   manifest: version, skills dirs, agent files, hooks file (add every new dir/file here)
+plugin/core/rules/core.md           always-on core (compact); core-detail.md = the rest, read on demand
+plugin/core/hooks/                  hooks.json, session-start (injects rules + kit), guard (secret files, destructive git/rm)
+plugin/core/agents/                 code-reviewer, verifier, security-reviewer, qa-tester (listed one by one in plugin.json)
+plugin/core/skills/                 feedback, guide, debug-systematically, safe-git-commit
+plugin/<stack>/rules/<stack>.md     always-on stack rules (compact); <stack>-detail.md = the rest
+plugin/<stack>/skills/              <stack>-feature, <stack>-review, <stack>-onboard-project (+ kit-format.md)
+plugin/<stack>/templates/standard-module/CURRENT         names the current version
+plugin/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, registration/, src/ (the sample)
+tools/                              check.py (scans), build-docs.py (docs/index.html), release.py
+.claude/skills/release/             /release
+```
+Stacks: `web` is built. `be`, `flutter`, `android` hold only a README until built.
+
+## How it fits together
+- session-start detects stacks from manifests (`package.json` web, `*.csproj` be, `pubspec.yaml` flutter, Gradle/`AndroidManifest.xml` android), injects `core.md` + `<stack>.md` + the repo's kit, and lists detail files by path. A stack without `rules/<stack>.md` is reported as "no rules yet".
+- Kit = `${CLAUDE_PLUGIN_DATA}/kits/<stack>/<repo>/{rules.md,deviations.md,meta.json}`, matched by git remote, else folder name. Format: `plugin/web/skills/web-onboard-project/kit-format.md`. It maps the template's SLOTS to real files; it never overrides a stack's top directive.
+- Skills never hard-code a template version: they read `CURRENT`.
+- Budget: `core.md` + `web.md` stay around 3,000 characters (check.py fails above 3,500); the injected context is capped at 10,000 by Claude Code (hook cap 9,500, kit inlined if it fits).
+
+## Apply a pasted feedback block (from /canon:feedback)
+1. Find the one right home: always-on rule (`<stack>.md` or `core.md`) only if it prevents a frequent, costly mistake; else `*-detail.md`; a template rule goes in `CONTRACT.md`/`BLOCKLIST.md` (with a grep when possible); a workflow fix goes in the skill or agent.
+2. Search the whole `plugin/` for the same rule first. Edit the existing line; never add a second statement of it. Remove or shorten something else if the compact file would grow.
+3. If the sample code is wrong, fix the sample and re-typecheck it (see Template versions).
+4. Genericize the wording; run `python3 tools/check.py`; add a CHANGELOG bullet at release time.
+
+## Template versions
+- A change to a template's behaviour or sample = a new version dir: copy `versions/<CURRENT>/` to `versions/<new>/`, edit it, add a CHANGELOG entry inside it, then set `CURRENT`.
+- Keep the 3 newest version dirs; delete older ones. Nothing may reference a version number except `CURRENT` and the template's own files.
+- Typecheck the web sample after any change: build a scratch project outside this repo with the sample, stubs for the SLOTS, and the packages in SLOTS § 1; the sample must pass `tsc --strict` and the BLOCKLIST § 2 greps must be clean.
+
+## Build a new stack (from a standard project path the maintainer gives)
+1. Read the standard project (read-only; skip `.env*`, key stores, secrets). Pick one complete golden module and its register files.
+2. Create `plugin/<stack>/` mirroring `web/`:
+   - `rules/<stack>.md` compact (~1,700 characters: top directive, layout, the few rules that matter most, bans) and `<stack>-detail.md` (everything else, by topic, no repeats).
+   - `templates/standard-module/versions/1.0.0/` + `CURRENT`: the sample module (genericized, minimum code, typechecked/compiled), `CONTRACT.md` (tree, size budget, code rules, per-layer notes, file order, "no sample, ask"), `BLOCKLIST.md` (block list + grep commands), `SLOTS.md` (each shared import and what it must do), `README.md`, `CHANGELOG.md`, `registration/`.
+   - skills `<stack>-feature`, `<stack>-review` (uncommitted diff only, read-only git), `<stack>-onboard-project` (+ `kit-format.md`), modelled on the web ones, each SKILL.md under 200 lines, description under ~200 characters, with the final mandatory BLOCKLIST-checks step.
+3. Genericize every name; run the scan below.
+4. Register: add `./<stack>/skills/` to `plugin.json` `skills`; extend the stack list in `session-start` only if detection is missing; replace the README placeholder; update this map and `tools/build-docs.py` labels if the stack is new.
+5. Keep `core.md` + `web.md` budget in mind: a new stack's compact file is injected only when that stack is detected, so the per-session cost stays about the same.
+
+## Checks and release
+- `python3 tools/check.py`: JSON parse, manifest paths, version match, size limits, secret patterns, Vietnamese only in the guide, and forbidden names from a local denylist file (`~/.canon-denylist`, one word per line, kept outside this repo).
+- `claude plugin validate --strict plugin` and `claude plugin validate --strict .` when `claude` is installed.
+- `docs/index.html` is generated: edit `tools/build-docs.py`, a skill/agent description or `CHANGELOG.md`, then run `python3 tools/build-docs.py`. Never hand-edit it.
+- Release with `/release`: it bumps both versions, writes the CHANGELOG entry, rebuilds the docs, runs the checks and prints the git commands for the maintainer.

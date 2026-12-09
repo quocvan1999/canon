@@ -1,0 +1,19 @@
+{
+  "name": "canon",
+  "displayName": "canon",
+  "version": "1.0.0",
+  "description": "Core rules, safety guard, review agents and the web standard module: copy the standard, write the minimum code.",
+  "author": {
+    "name": "Quốc Văn"
+  },
+  "license": "MIT",
+  "keywords": ["standards", "react", "code-review", "rules"],
+  "skills": ["./core/skills/", "./web/skills/"],
+  "agents": [
+    "./core/agents/code-reviewer.md",
+    "./core/agents/verifier.md",
+    "./core/agents/security-reviewer.md",
+    "./core/agents/qa-tester.md"
+  ],
+  "hooks": "./core/hooks/hooks.json"
+}

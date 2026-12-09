@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+import fnmatch
+import json
+import os
+import re
+import shlex
+import sys
+
+SAFE_ENV = {".env.example", ".env.sample", ".env.template", ".env.dist"}
+SECRET_NAMES = {".env", "local.properties", "key.properties", "id_rsa", "id_ed25519"}
+SECRET_GLOBS = ("*.keystore", "*.jks", "*.p12", "*.pfx", "*.pem", "*.key")
+READERS = {"cat", "less", "more", "head", "tail", "bat", "grep", "rg", "sed", "awk",
+           "strings", "xxd", "od", "base64", "source", ".", "cp", "open", "code"}
+BRANCH_OPTS = {"-b", "-B", "--orphan", "-c", "-C", "--detach"}
+WRAPPERS = {"sudo", "env", "command", "time", "nohup"}
+
+
+def is_secret(path):
+    name = os.path.basename((path or "").rstrip("/")).lower()
+    if not name or name in SAFE_ENV:
+        return False
+    return (name in SECRET_NAMES or name.startswith(".env.")
+            or any(fnmatch.fnmatch(name, p) for p in SECRET_GLOBS))
+
+
+def decide(decision, reason):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": decision,
+        "permissionDecisionReason": reason,
+    }}))
+    sys.exit(0)
+
+
+def glob_hits_secret(pattern):
+    name = os.path.basename(pattern or "")
+    return bool(name) and any(fnmatch.fnmatch(s, name) for s in (".env", ".env.local", "a.pem", "a.keystore"))
+
+
+def deny_secret(path):
+    decide("deny", "canon guard: %s may hold secrets. Do not read it another way; "
+           "ask the user for the non-secret value or use the .example file." % os.path.basename(path))
+
+
+def repo_root(d):
+    d = os.path.realpath(d)
+    while d and d != "/":
+        if os.path.exists(os.path.join(d, ".git")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def safe_rm_target(x, cwd, saw_cd):
+    if saw_cd or not cwd or x.startswith(("/", "~", "-")) or re.search(r"[$`*?\[\]{}\\\"']", x):
+        return False
+    parts = [p for p in x.split("/") if p not in ("", ".")]
+    if not parts or ".." in parts:
+        return False
+    if parts[-1] not in ("dist", "build") and parts[-2:] != ["node_modules", ".cache"]:
+        return False
+    root = repo_root(cwd)
+    full = os.path.realpath(os.path.join(cwd, *parts))
+    return bool(root) and full.startswith(root + os.sep)
+
+
+def git_reasons(sub, rest, part, cwd):
+    pos = [a for a in rest if not a.startswith("-")]
+    is_path = lambda x: bool(cwd) and x != "HEAD" and os.path.exists(os.path.join(cwd, x))
+    out = []
+    if "--no-verify" in rest or (sub == "commit" and "-n" in rest):
+        out.append("git %s --no-verify" % sub)
+    if sub == "push" and any(a.startswith("--force") or (a.startswith("+") and len(a) > 1)
+                             or re.match(r"^-[a-zA-Z]*f[a-zA-Z]*$", a) for a in rest):
+        out.append("git push --force")
+    if sub == "reset":
+        if "--hard" in rest:
+            out.append("git reset --hard")
+        elif "--" in rest or any(is_path(x) for x in pos) or {"--merge", "--keep", "-p", "--patch"} & set(rest):
+            out.append("git reset <path>")
+    if sub == "clean" and not {"-n", "--dry-run"} & set(rest):
+        out.append("git clean")
+    if sub == "checkout" and not (BRANCH_OPTS & set(rest) and "--" not in rest):
+        if ("--" in rest or "." in pos or len(pos) >= 2 or any(is_path(x) for x in pos)
+                or {"-f", "--force", "-p", "--patch", "--ours", "--theirs"} & set(rest)):
+            out.append("git checkout <file> (drops uncommitted changes)")
+    if sub == "restore":
+        out.append("git restore")
+    if sub == "stash" and pos[:1] not in (["list"], ["show"]):
+        out.append("git stash " + (pos[0] if pos else "push"))
+    if sub == "switch" and {"-f", "--force", "--discard-changes"} & set(rest):
+        out.append("git switch --discard-changes")
+    if sub == "show" and re.search(r"\S:\S", " ".join(pos)) and re.search(r"(^|[^2&])>", part):
+        out.append("git show <rev>:<file> > <file>")
+    return out
+
+
+def check_bash(cmd, cwd):
+    cmd = re.sub(r"\\\r?\n", " ", cmd)
+    reasons, saw_cd = [], False
+    for part in re.split(r"&&|\|\||;|\||\n", cmd):
+        try:
+            t = shlex.split(part)
+        except ValueError:
+            t = part.split()
+        while t and (re.match(r"^\w+=", t[0]) or t[0] in WRAPPERS):
+            t = t[1:]
+        if not t:
+            continue
+        prog = os.path.basename(t[0])
+        if prog in ("cd", "pushd", "popd"):
+            saw_cd = True
+            continue
+        if prog in READERS:
+            for a in t[1:]:
+                if is_secret(a):
+                    deny_secret(a)
+        if prog == "git" and len(t) > 1:
+            args, i = t[1:], 0
+            while i < len(args) and args[i].startswith("-"):
+                i += 2 if args[i] in ("-C", "-c") else 1
+            if i < len(args):
+                reasons += git_reasons(args[i], args[i + 1:], part, cwd)
+        if prog == "rm":
+            flags = "".join(a[1:] for a in t[1:] if a.startswith("-") and not a.startswith("--"))
+            longs = [a for a in t[1:] if a.startswith("--")]
+            if ("r" in flags.lower() or "--recursive" in longs) and ("f" in flags or "--force" in longs):
+                targets = [a for a in t[1:] if not a.startswith("-")] or ["(no target)"]
+                bad = [x for x in targets if not (x.startswith(("/tmp/", "/private/tmp/"))
+                                                  or safe_rm_target(x, cwd, saw_cd))]
+                if bad:
+                    reasons.append("rm -rf " + " ".join(bad[:3]))
+    if reasons:
+        decide("ask", "canon guard: destructive command, needs the user's OK: " + "; ".join(reasons))
+
+
+def main():
+    data = json.load(sys.stdin)
+    tool = data.get("tool_name", "")
+    tin = data.get("tool_input") or {}
+    if tool in ("Read", "Edit", "Write") and is_secret(tin.get("file_path")):
+        deny_secret(tin.get("file_path"))
+    if tool == "Grep" and (is_secret(tin.get("path")) or glob_hits_secret(tin.get("glob"))):
+        deny_secret(tin.get("path") or tin.get("glob"))
+    if tool == "Bash":
+        check_bash(tin.get("command") or "", data.get("cwd") or "")
+
+
+try:
+    main()
+except SystemExit:
+    raise
+except Exception:
+    pass

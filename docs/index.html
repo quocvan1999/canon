@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canon — hướng dẫn</title>
+<style>
+:root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#fff; --code:#f6f8fa; --accent:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --bg:#0d1117; --code:#161b22; --accent:#4493f8; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:820px; margin:0 auto; padding:32px 20px 80px; }
+h1 { margin:0 0 4px; font-size:2rem; } h2 { margin-top:2.4rem; padding-bottom:6px; border-bottom:1px solid var(--line); } h3 { margin-top:1.6rem; }
+.sub { color:var(--muted); margin:0 0 24px; }
+nav { display:flex; flex-wrap:wrap; gap:6px 16px; margin:16px 0 8px; } nav a { color:var(--accent); text-decoration:none; }
+code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:.9em; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow-x:auto; } pre code { background:none; padding:0; }
+table { width:100%; border-collapse:collapse; margin:8px 0; } td { border-top:1px solid var(--line); padding:8px 6px; vertical-align:top; } td:first-child { white-space:nowrap; }
+.note { border-left:3px solid var(--accent); padding:4px 14px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>canon</h1>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 1.0.0.</p>
+<nav><a href="#start">Bắt đầu</a><a href="#auto">Agent tự dùng</a><a href="#commands">Lệnh bạn gọi</a><a href="#kit">Kit dự án</a><a href="#feedback">Góp ý</a><a href="#changelog">Changelog</a></nav>
+
+<h2 id="start">Bắt đầu</h2>
+<p>Cài một lần bằng hai lệnh:</p>
+<pre><code>claude plugin marketplace add quocvan1999/canon &amp;&amp; claude plugin install canon@canon</code></pre>
+<p>Bật tự cập nhật: trong Claude Code mở <code>/plugin</code> → <strong>Marketplaces</strong> → chọn <code>canon</code> → bật <strong>auto-update</strong>. Khi có bản mới, Claude Code tự lấy ở lần khởi động sau.</p>
+<p>Mở một phiên mới trong dự án. Dòng đầu ngữ cảnh cho biết canon đã nhận ra stack nào và dự án có kit chưa. Hiện chỉ stack <strong>web</strong> có quy tắc; backend, Flutter và Android chỉ dùng quy tắc chung và hook an toàn.</p>
+
+<h2 id="auto">Agent tự dùng</h2>
+<p>Không cần gọi gì: những phần này chạy hoặc được Claude tự chọn.</p>
+<ul>
+<li><strong>Quy tắc luôn bật:</strong> bộ quy tắc chung gọn và quy tắc của stack được nhận diện, chèn đầu mỗi phiên cùng kit của dự án. File chi tiết chỉ được đọc khi việc đang làm cần đến.</li>
+<li><strong>Hook bảo vệ:</strong> chặn đọc file bí mật (<code>.env*</code>, keystore, khóa) và hỏi lại trước lệnh nguy hiểm như <code>git push --force</code>, <code>reset --hard</code>, <code>git clean</code>, <code>--no-verify</code>, <code>rm -rf</code>.</li>
+</ul>
+<h3>Subagent</h3>
+<table><tr><td><code>canon:code-reviewer</code></td><td>Senior reviewer of the current changes (any stack). Use before finishing a feature, before a commit or PR, or when asked for a review. Read-only. <em>(chỉ đọc)</em></td></tr><tr><td><code>canon:qa-tester</code></td><td>Writes and runs tests following the repo&#x27;s existing test conventions. Use when asked to write tests, add coverage or fix failing tests.</td></tr><tr><td><code>canon:security-reviewer</code></td><td>Read-only security review of a diff or paths - authz, injection, secrets in code, OWASP issues. Use when asked for a security review. <em>(chỉ đọc)</em></td></tr><tr><td><code>canon:verifier</code></td><td>Skeptical validator after an implementation task. Runs the repo&#x27;s lint, typecheck, build and tests and checks the result against the request and the standard. Read-only. <em>(chỉ đọc)</em></td></tr></table>
+<h3>Skill Claude tự gọi khi phù hợp</h3>
+<table><tr><td><code>/canon:debug-systematically</code></td><td>Root-cause debugging for errors, failing tests and unexpected behaviour, or when an earlier fix did not work.</td></tr>
+<tr><td><code>/canon:web-feature</code> <em>[what to build]</em></td><td>Build a new React screen, module or API function by copying the canon standard module with the minimum code. Use when adding a feature, page or CRUD list in a React/TypeScript repo.</td></tr></table>
+
+<h2 id="commands">Lệnh bạn gọi</h2>
+<p>Gõ <code>/canon:&lt;tên&gt;</code> trong Claude Code.</p>
+<h3>Chung (core)</h3><table><tr><td><code>/canon:debug-systematically</code></td><td>Root-cause debugging for errors, failing tests and unexpected behaviour, or when an earlier fix did not work.</td></tr>
+<tr><td><code>/canon:feedback</code> <em>[stack] [what went wrong]</em></td><td>Turn a correction into one sanitized feedback block to send to the canon maintainer. Shows text only.</td></tr>
+<tr><td><code>/canon:guide</code></td><td>Short overview of what canon does and its commands, with a pointer to the full guide.</td></tr>
+<tr><td><code>/canon:safe-git-commit</code></td><td>Stage and commit only the task&#x27;s changes with a clean message, when the user asks to commit.</td></tr></table><h3>Web (React)</h3><table><tr><td><code>/canon:web-feature</code> <em>[what to build]</em></td><td>Build a new React screen, module or API function by copying the canon standard module with the minimum code. Use when adding a feature, page or CRUD list in a React/TypeScript repo.</td></tr>
+<tr><td><code>/canon:web-onboard-project</code></td><td>Scan a React/TypeScript repo and create or update its canon web kit (slot map, register files, commands, deviations). Previews before writing.</td></tr>
+<tr><td><code>/canon:web-review</code></td><td>Review the uncommitted React/TypeScript changes (staged + unstaged) against the canon web standard. Read-only.</td></tr></table>
+
+<h2 id="kit">Kit dự án</h2>
+<p>Kit cho canon biết dự án của bạn ánh xạ vào module chuẩn thế nào: file thật cho từng thành phần dùng chung, nơi đăng ký route/menu/quyền, lệnh lint và build, và các chỗ dự án khác chuẩn (không được chép).</p>
+<ol>
+<li>Mở dự án, chạy <code>/canon:web-onboard-project</code>.</li>
+<li>Đọc bản xem trước (bảng ánh xạ, file đăng ký, lệnh, chỗ khác chuẩn) rồi duyệt. Canon chỉ ghi sau khi bạn đồng ý.</li>
+<li>Kit gồm 3 file <code>rules.md</code>, <code>deviations.md</code>, <code>meta.json</code>, lưu ở thư mục dữ liệu riêng của plugin, <strong>không ghi vào repo</strong>. Kit được giữ khi cập nhật plugin và mất khi gỡ plugin.</li>
+<li>Từ phiên sau, kit tự được nạp nếu git remote hoặc tên thư mục khớp. Chạy lại lệnh để cập nhật kit; lệnh an toàn khi chạy lặp.</li>
+</ol>
+<p class="note">Kit không chứa bí mật, giá trị môi trường, địa chỉ máy chủ thật hay đoạn code chép từ dự án.</p>
+
+<h2 id="feedback">Góp ý</h2>
+<p>Khi agent làm sai quy tắc, hoặc quy tắc chưa đúng, bạn sửa lại cho đúng rồi chạy <code>/canon:feedback</code>. Canon tạo <strong>một khối markdown đã làm sạch</strong>: phiên bản, stack, agent đã làm gì sai, cách đúng, đề xuất sửa ở đâu và một ví dụ tối thiểu. Tên dự án, công ty, repo, đường dẫn, URL, bí mật và dữ liệu cá nhân đều bị loại. Khối này chỉ hiển thị để bạn xem và sao chép gửi cho người duy trì canon; canon không gửi gì, không ghi file, không đụng git.</p>
+
+<h2 id="changelog">Changelog</h2>
+<h3>1.0.0 — 2026-12-09</h3>
+<ul>
+<li>First release: core rules, secret-file and destructive-command guard, session-start context injection, kit matching.</li>
+<li>Subagents <code>code-reviewer</code>, <code>verifier</code>, <code>security-reviewer</code>, <code>qa-tester</code>.</li>
+<li>Web stack: compact and detail rules, standard module 1.1.1 (sample <code>products</code>, CONTRACT, BLOCKLIST, SLOTS), skills <code>web-feature</code>, <code>web-review</code>, <code>web-onboard-project</code>.</li>
+<li>Skills <code>feedback</code>, <code>guide</code>, <code>debug-systematically</code>, <code>safe-git-commit</code>.</li>
+<li>Backend, Flutter and Android: placeholders only; session start reports &quot;no rules yet&quot;.</li>
+</ul>
+</main>
+</body>
+</html>

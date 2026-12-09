@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+import json
+import os
+import re
+import subprocess
+import sys
+
+CAP = 9500
+SKIP_DIRS = {"node_modules", "bin", "obj", "build", "dist", "Pods"}
+ROOT = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+DATA = os.environ.get("CLAUDE_PLUGIN_DATA", "")
+
+
+def git(base, *args):
+    try:
+        result = subprocess.run(
+            ["git", "-C", base, *args], capture_output=True, text=True, timeout=3
+        )
+        return result.stdout.strip() if result.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def normalize_remote(url):
+    url = re.sub(r"^[a-z0-9+.-]+://", "", url.strip().lower())
+    url = re.sub(r"^[^@/]+@", "", url)
+    if ":" in url.split("/", 1)[0]:
+        url = url.replace(":", "/", 1)
+    return re.sub(r"(\.git)?/*$", "", url)
+
+
+def detect_stacks(base, depth=2):
+    stacks = set()
+    for cur, dirs, files in os.walk(base):
+        level = os.path.relpath(cur, base).count(os.sep) + (cur != base)
+        dirs[:] = (
+            [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
+            if level < depth
+            else []
+        )
+        names = set(files)
+        if "package.json" in names:
+            stacks.add("web")
+        if any(f.endswith(".csproj") for f in files):
+            stacks.add("be")
+        if "pubspec.yaml" in names:
+            stacks.add("flutter")
+        if names & {"build.gradle", "build.gradle.kts", "AndroidManifest.xml"}:
+            stacks.add("android")
+    if "flutter" in stacks:
+        stacks.discard("android")
+    return stacks
+
+
+def find_kits(repo_dir):
+    kits_dir = os.path.join(DATA, "kits")
+    if not DATA or not os.path.isdir(kits_dir):
+        return []
+    remote = normalize_remote(git(repo_dir, "remote", "get-url", "origin"))
+    folder = os.path.basename(repo_dir)
+    by_remote, by_folder = [], []
+    for stack in sorted(os.listdir(kits_dir)):
+        stack_dir = os.path.join(kits_dir, stack)
+        if not os.path.isdir(stack_dir):
+            continue
+        for repo in sorted(os.listdir(stack_dir)):
+            kit = os.path.join(stack_dir, repo)
+            try:
+                with open(os.path.join(kit, "meta.json")) as f:
+                    match = json.load(f).get("match", {})
+            except Exception:
+                continue
+            if remote and normalize_remote(match.get("gitRemote", "")) == remote:
+                by_remote.append((stack, repo, kit))
+            elif match.get("folder") == folder:
+                by_folder.append((stack, repo, kit))
+    return by_remote or by_folder
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def main():
+    try:
+        payload = json.load(sys.stdin)
+    except Exception:
+        payload = {}
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+    repo_dir = git(project, "rev-parse", "--show-toplevel") or project
+    try:
+        with open(os.path.join(ROOT, ".claude-plugin", "plugin.json")) as f:
+            version = json.load(f).get("version", "?")
+    except Exception:
+        version = "?"
+
+    stacks = sorted(detect_stacks(project))
+    kits = find_kits(repo_dir)
+    pieces = [("core rules", os.path.join(ROOT, "core", "rules", "core.md"))]
+    missing = []
+    for stack in stacks:
+        path = os.path.join(ROOT, stack, "rules", stack + ".md")
+        if os.path.isfile(path):
+            pieces.append((stack + " rules", path))
+        else:
+            missing.append(stack)
+    for stack, repo, kit in kits:
+        for name in ("rules.md", "deviations.md"):
+            path = os.path.join(kit, name)
+            if os.path.isfile(path):
+                pieces.append(("kit %s/%s %s" % (stack, repo, name), path))
+
+    head = "canon %s | stacks: %s | kit: %s" % (
+        version,
+        ", ".join(stacks) or "none detected",
+        ", ".join("%s/%s" % (s, r) for s, r, _ in kits)
+        or ("none (run /canon:web-onboard-project to create one)" if "web" in stacks else "none"),
+    )
+    details = ["core/rules/core-detail.md"] + [
+        "%s/rules/%s-detail.md" % (s, s)
+        for s in stacks
+        if os.path.isfile(os.path.join(ROOT, s, "rules", s + "-detail.md"))
+    ]
+    head += "\ncanon root: %s\ndetails (read when the task touches them): %s" % (ROOT, ", ".join(details))
+    if "web" in stacks:
+        try:
+            current = read(os.path.join(ROOT, "web", "templates", "standard-module", "CURRENT"))
+            head += "\nstandard module: web/templates/standard-module/versions/%s/" % current
+        except Exception:
+            pass
+    if missing:
+        head += "\ncanon has no rules yet for: %s (core rules and guard only; no onboarding)" % ", ".join(missing)
+    parts, to_read = [head], []
+    size = len(head)
+    for title, path in pieces:
+        try:
+            text = "## canon %s\n%s" % (title, read(path))
+        except Exception:
+            continue
+        if size + len(text) + 2 <= CAP:
+            parts.append(text)
+            size += len(text) + 2
+        else:
+            to_read.append("- %s: %s" % (title, path))
+    if to_read:
+        parts.append("Read these before editing (not inlined, context cap):\n" + "\n".join(to_read))
+
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": payload.get("hook_event_name") or "SessionStart",
+            "additionalContext": "\n\n".join(parts),
+        }
+    }))
+
+
+try:
+    main()
+except Exception:
+    pass
