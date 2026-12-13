@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""PostToolUse: remember edited files. Stop: check the standard modules among them, block at most once."""
+import glob
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+DATA = os.environ.get("CLAUDE_PLUGIN_DATA", "")
+LIMIT = 20
+
+
+def state_file(session):
+    return os.path.join(DATA, "touched", re.sub(r"[^A-Za-z0-9_-]", "", session or "") or "session")
+
+
+def checkers():
+    """The check_module.py of every stack that ships one, from its current template."""
+    found = []
+    for current in sorted(glob.glob(os.path.join(ROOT, "packs", "*", "templates", "standard-module", "CURRENT"))):
+        with open(current, encoding="utf-8") as f:
+            script = os.path.join(os.path.dirname(current), "versions", f.read().strip(), "check_module.py")
+        if os.path.isfile(script):
+            spec = importlib.util.spec_from_file_location("check_%d" % len(found), script)
+            module = importlib.util.module_from_spec(spec)
+            sys.dont_write_bytecode = True
+            spec.loader.exec_module(module)
+            found.append(module)
+    return found
+
+
+def added_lines(path):
+    """Line numbers this change added; None means the whole file is new."""
+    folder = os.path.dirname(path)
+
+    def git(*args):
+        return subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True, timeout=3)
+
+    try:
+        if git("ls-files", "--error-unmatch", path).returncode:
+            return None
+        diff = git("diff", "-U0", "HEAD", "--", path)
+        if diff.returncode:
+            return None
+    except Exception:
+        return None
+    lines = set()
+    for start, count in re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff.stdout, re.M):
+        lines.update(range(int(start), int(start) + int(count or 1)))
+    return lines
+
+
+def record(data):
+    path = (data.get("tool_input") or {}).get("file_path") or ""
+    if not DATA or not path:
+        return
+    target = state_file(data.get("session_id"))
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "a", encoding="utf-8") as f:
+        f.write(os.path.realpath(path) + "\n")
+
+
+def check(data):
+    target = state_file(data.get("session_id"))
+    if not DATA or not os.path.isfile(target):
+        return
+    with open(target, encoding="utf-8") as f:
+        touched = {line for line in f.read().splitlines() if os.path.isfile(line)}
+    os.remove(target)
+    if data.get("stop_hook_active"):
+        return
+    hits, notes = [], []
+    for module_check in checkers():
+        modules = {}
+        for path in touched:
+            if path.endswith(module_check.EXTENSIONS):
+                module = module_check.module_of(path)
+                if module:
+                    modules.setdefault(module, set()).add(path)
+        for module, paths in sorted(modules.items()):
+            changed = {path: added_lines(path) for path in paths}
+            for path, number, advice in module_check.findings(module):
+                real = os.path.realpath(path)
+                if real in changed and (changed[real] is None or number in changed[real]):
+                    hits.append("%s:%d: %s" % (path, number, advice))
+            notes += [n for n in module_check.notes(module) if n.split(":")[0] in paths]
+    if not hits:
+        return
+    text = "canon check found %d problem(s) in the code you changed. Fix them, or say why a line must stay.\n" % len(hits)
+    text += "\n".join(hits[:LIMIT] + ["note: " + n for n in notes[:5]])
+    print(json.dumps({"decision": "block", "reason": text}))
+
+
+def main():
+    data = json.load(sys.stdin)
+    if data.get("hook_event_name") == "PostToolUse":
+        record(data)
+    elif data.get("hook_event_name") == "Stop":
+        check(data)
+
+
+try:
+    main()
+except Exception:
+    pass

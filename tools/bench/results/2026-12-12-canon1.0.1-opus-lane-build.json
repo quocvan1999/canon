@@ -1,0 +1,56 @@
+{
+  "canon": "1.0.1",
+  "model": "opus",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 0.8066,
+      "turns": 5,
+      "seconds": 110,
+      "denied": 5,
+      "error": false,
+      "models": {
+        "claude-opus-5-5": {
+          "inputTokens": 10,
+          "outputTokens": 1631,
+          "cacheReadInputTokens": 155940,
+          "cacheCreationInputTokens": 41024
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 28,
+          "outputTokens": 16152,
+          "cacheReadInputTokens": 691866,
+          "cacheCreationInputTokens": 73536
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 24,
+        "module_files": 20,
+        "banned_hits": 0,
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.2119,
+      "turns": 8,
+      "seconds": 19,
+      "denied": 0,
+      "error": false,
+      "models": {
+        "claude-opus-5-5": {
+          "inputTokens": 10,
+          "outputTokens": 1244,
+          "cacheReadInputTokens": 176852,
+          "cacheCreationInputTokens": 18954
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "pass": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "web (React / TypeScript)",
+  "detect": ["package.json"],
+  "contains": "\"react-dom\"\\s*:"
+}

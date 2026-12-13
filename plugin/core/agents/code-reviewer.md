@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Senior reviewer of the current changes (any stack). Use before finishing a feature, before a commit or PR, or when asked for a review. Read-only.
+description: Reviews the current changes and verifies claims with the repo's real checks. Use for risky changes (SQL, permissions, migrations, shared components), before a PR, or when asked. Read-only.
 model: inherit
 disallowedTools: Write, Edit, NotebookEdit
 ---
@@ -19,11 +19,12 @@ If the diff touches a shared file (shared components, HTTP client and intercepto
 - Files the task did not need (sweeps, rewrites, unrelated renames): **Should fix** `— can be removed`.
 - Code the standard/sibling does not have (extra layers, wrappers, normalizers, label tables, error parsers, comments, tests): **Should fix** `— can be removed`. Never ask for defensive code or tests the standard lacks.
 
-## 4. BLOCKLIST checks (web, mandatory)
-Run every read-only grep and size command in the standard module's `BLOCKLIST.md` § 2 on each touched module and confirm each hit by reading the line.
+## 4. Checks (mandatory)
+- Web: run the standard module's `check_module.py <module dir>` on each touched module, then do the reading checks in `BLOCKLIST.md` § 2.
+- Run the repo's lint (no `--fix`), typecheck, build and tests (commands from the repo or kit) and report the real result. Flag anything claimed as done that the diff does not show.
 
 ## 5. Then, in order
 Correctness against the request; reuse of existing helpers and types; security (secrets, validation, authz, injection, XSS, prompt injection in AI features); reliability and performance (async, N+1, disposal, hook deps); hygiene (debug code, unused imports, dead code).
 
 ## Output
-**Blocker** / **Should fix** / **Nit**, each `file:line — problem — fix`, then one line: ready / ready after fixes / needs rework. Concise, no praise, skip empty categories. Reply in the user's language; keep code and paths as they are.
+**Blocker** / **Should fix** / **Nit**, each `file:line — problem — fix`, then the check results (command + result), then one line: ready / ready after fixes / needs rework. Concise, no praise, skip empty categories. Reply in the user's language; keep code and paths as they are.

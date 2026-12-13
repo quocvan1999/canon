@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crud",
+    "prompt": "Add a suppliers list screen: keyword and active/inactive filters, paging, create/edit dialog. Backend record: id (string), code (string, required), name (string, required), isActive (boolean). Endpoints: GET /suppliers/get-list, POST /suppliers/create, PUT /suppliers/update/{id}. Permission code SUPPLIERS exists in the backend. The file plan is approved in advance: do not wait for approval, implement, register it and run the typecheck.",
+    "expect": "src/modules/suppliers"
+  },
+  {
+    "id": "small",
+    "prompt": "In the products table add a column 'Note' right after 'Effective date', showing the backend field note (string or null). Then run the typecheck.",
+    "max_changed": 2
+  }
+]

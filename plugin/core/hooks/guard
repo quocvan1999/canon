@@ -12,7 +12,30 @@ SECRET_GLOBS = ("*.keystore", "*.jks", "*.p12", "*.pfx", "*.pem", "*.key")
 READERS = {"cat", "less", "more", "head", "tail", "bat", "grep", "rg", "sed", "awk",
            "strings", "xxd", "od", "base64", "source", ".", "cp", "open", "code"}
 BRANCH_OPTS = {"-b", "-B", "--orphan", "-c", "-C", "--detach"}
-WRAPPERS = {"sudo", "env", "command", "time", "nohup"}
+WRAPPERS = {"sudo", "env", "command", "time", "nohup", "xargs"}
+WRAPPER_ARGS = {"-u", "-g", "-I", "-n", "-P", "-L"}
+# Command strings run by another command: sh -c "...", eval "...", $(...), `...`.
+NESTED = [r"""\b(?:(?:ba|z)?sh\s+-\w*c|eval)\s+(?:"((?:\\.|[^"\\])*)"|'([^']*)')""",
+          r"\$\(([^()]*)\)|`([^`]*)`"]
+# Publishing, deploying and database changes: always ask first.
+RELEASE = [
+    r"^kubectl\b.*\b(apply|delete|rollout|scale|patch|replace)\b",
+    r"^helm\b.*\b(install|upgrade|uninstall|rollback)\b",
+    r"^terraform\b.*\b(apply|destroy|import)\b",
+    r"^docker\b.*\bpush\b",
+    r"^(npm|yarn|pnpm)\b.*\b(publish|deploy)\b",
+    r"^(vercel|netlify)\b.*(\bdeploy\b|--prod\b)",
+    r"^(firebase|fly|flyctl|gcloud|serverless|sls|wrangler|az)\b.*\b(deploy|publish)\b",
+    r"^dotnet\b.*\b(ef database (update|drop)|nuget push|publish\b.*PublishProfile)",
+    r"^(npx )?prisma\b.*\b(migrate (deploy|reset)|db push)\b",
+    r"^redis-cli\b.*\b(flushall|flushdb|del)\b",
+    r"^supabase\b.*\bdb (reset|push)\b",
+    r"^gh (repo (delete|archive)|pr merge|release (create|delete))\b",
+    r"^docker[ -]compose\b.*\bdown\b.*\s(-v|--volumes)\b",
+    r"^docker (volume (rm|prune)|system prune)\b",
+]
+DB_CLIENTS = {"psql", "mysql", "mariadb", "sqlcmd", "mongosh", "mongo", "sqlite3"}
+DB_WRITE = r"(?i)\b(insert\s+into|update\s+\S+\s+set|delete\s+from|drop\s+(table|database|schema|view|index|collection)|truncate|alter\s+table|create\s+(table|database|schema|index)|grant|revoke)\b|\.(insert|update|delete|remove|drop)\w*\(|(^|\s)-(f|i)(\s|$)|<"
 
 
 def is_secret(path):
@@ -34,7 +57,19 @@ def decide(decision, reason):
 
 def glob_hits_secret(pattern):
     name = os.path.basename(pattern or "")
-    return bool(name) and any(fnmatch.fnmatch(s, name) for s in (".env", ".env.local", "a.pem", "a.keystore"))
+    # a catch-all such as ** or *.* names no secret; blocking it stops ordinary searches
+    return bool(re.search(r"[A-Za-z0-9]", name)) and any(fnmatch.fnmatch(s, name) for s in (".env", ".env.local", "a.pem", "a.keystore"))
+
+
+def reads_secret(arg):
+    """A literal secret path, or a shell glob that expands to one."""
+    if is_secret(arg):
+        return True
+    name = os.path.basename(arg)
+    if not re.search(r"[*?\[]", name):
+        return False
+    return ((name.startswith(".") and glob_hits_secret(name))
+            or name.endswith((".pem", ".key", ".keystore", ".jks", ".p12", ".pfx")))
 
 
 def deny_secret(path):
@@ -68,8 +103,12 @@ def git_reasons(sub, rest, part, cwd):
     pos = [a for a in rest if not a.startswith("-")]
     is_path = lambda x: bool(cwd) and x != "HEAD" and os.path.exists(os.path.join(cwd, x))
     out = []
+    if sub == "branch" and ("-D" in rest or ({"-d", "--delete"} & set(rest) and {"-f", "--force"} & set(rest))):
+        out.append("git branch -D")
     if "--no-verify" in rest or (sub == "commit" and "-n" in rest):
         out.append("git %s --no-verify" % sub)
+    if sub == "push" and not {"-n", "--dry-run"} & set(rest):
+        out.append("git push")
     if sub == "push" and any(a.startswith("--force") or (a.startswith("+") and len(a) > 1)
                              or re.match(r"^-[a-zA-Z]*f[a-zA-Z]*$", a) for a in rest):
         out.append("git push --force")
@@ -98,13 +137,35 @@ def git_reasons(sub, rest, part, cwd):
 def check_bash(cmd, cwd):
     cmd = re.sub(r"\\\r?\n", " ", cmd)
     reasons, saw_cd = [], False
-    for part in re.split(r"&&|\|\||;|\||\n", cmd):
+    # SQL inside a heredoc or pipe lands in other segments than the client name.
+    if re.search(r"(^|[|;&\n]\s*)(%s)\b[^\n]*<<" % "|".join(DB_CLIENTS), cmd) and re.search(DB_WRITE.split("|(^")[0], cmd):
+        reasons.append("database write (heredoc)")
+    piped = re.search(r"\|\s*(%s)\b" % "|".join(DB_CLIENTS), cmd)
+    if piped and re.search(DB_WRITE.split("|(^")[0], cmd):
+        reasons.append("database write (pipe)")
+    parts = re.split(r"&&|\|\||;|\||\n", cmd)
+    for rx in NESTED:
+        for m in re.finditer(rx, cmd):
+            check_bash(next((x for x in m.groups() if x), ""), cwd)
+    for part in parts:
+        for target in re.findall(r"(?<!<)<(?![<(])\s*([^\s<>|;&()]+)", part):
+            if reads_secret(target.strip("\"'")):
+                deny_secret(target.strip("\"'"))
+        part = re.sub(r"^[\s({]+|[\s)}]+$", "", part)
         try:
             t = shlex.split(part)
         except ValueError:
             t = part.split()
-        while t and (re.match(r"^\w+=", t[0]) or t[0] in WRAPPERS):
-            t = t[1:]
+        wrapped = False
+        while t:
+            if re.match(r"^\w+=", t[0]):
+                t = t[1:]
+            elif t[0] in WRAPPERS:
+                t, wrapped = t[1:], True
+            elif wrapped and t[0].startswith("-"):
+                t = t[2 if t[0] in WRAPPER_ARGS else 1:]
+            else:
+                break
         if not t:
             continue
         prog = os.path.basename(t[0])
@@ -113,14 +174,23 @@ def check_bash(cmd, cwd):
             continue
         if prog in READERS:
             for a in t[1:]:
-                if is_secret(a):
+                if reads_secret(a):
                     deny_secret(a)
         if prog == "git" and len(t) > 1:
             args, i = t[1:], 0
             while i < len(args) and args[i].startswith("-"):
                 i += 2 if args[i] in ("-C", "-c") else 1
             if i < len(args):
+                if args[i] in ("show", "diff", "log", "blame", "cat-file", "grep"):
+                    for a in args[i + 1:]:
+                        if reads_secret(a.split(":")[-1]):
+                            deny_secret(a.split(":")[-1])
                 reasons += git_reasons(args[i], args[i + 1:], part, cwd)
+        line = " ".join([prog] + t[1:])
+        if any(re.search(rx, line) for rx in RELEASE):
+            reasons.append("publish/deploy/database: " + line[:80])
+        elif prog in DB_CLIENTS and re.search(DB_WRITE, " ".join(t[1:])):
+            reasons.append("database write: " + line[:80])
         if prog == "rm":
             flags = "".join(a[1:] for a in t[1:] if a.startswith("-") and not a.startswith("--"))
             longs = [a for a in t[1:] if a.startswith("--")]

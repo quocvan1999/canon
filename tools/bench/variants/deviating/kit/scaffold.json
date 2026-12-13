@@ -1,0 +1,24 @@
+{
+  "modulesDir": "features",
+  "imports": {
+    "customAxios": {
+      "from": "~/lib/http",
+      "name": "http"
+    },
+    "AddButton": {
+      "from": "~/ui/buttons",
+      "name": "CreateActionButton",
+      "default": false
+    },
+    "Table": {
+      "from": "~/ui/data-table",
+      "name": "DataTable",
+      "default": false
+    },
+    "PageContainer": {
+      "from": "~/layout/page",
+      "name": "Page",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "canon": "none",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 0.511,
+      "turns": 29,
+      "seconds": 111,
+      "denied": 4,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 14,
+          "outputTokens": 19036,
+          "cacheReadInputTokens": 302594,
+          "cacheCreationInputTokens": 72578
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 19,
+        "module_files": 15,
+        "banned_hits": 0,
+        "findings": 1,
+        "extra_files": [],
+        "lines": 529,
+        "registered": 3,
+        "pass": false
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.4383,
+      "turns": 34,
+      "seconds": 113,
+      "denied": 4,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 19936,
+          "cacheReadInputTokens": 388305,
+          "cacheCreationInputTokens": 50016
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 24,
+        "module_files": 20,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 669,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.3763,
+      "turns": 38,
+      "seconds": 89,
+      "denied": 6,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 15162,
+          "cacheReadInputTokens": 406235,
+          "cacheCreationInputTokens": 46004
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 19,
+        "module_files": 15,
+        "banned_hits": 0,
+        "findings": 1,
+        "extra_files": [
+          "components/SupplierModify.tsx"
+        ],
+        "lines": 607,
+        "registered": 3,
+        "pass": false
+      }
+    }
+  ]
+}

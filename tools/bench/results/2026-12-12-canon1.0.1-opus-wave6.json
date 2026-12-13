@@ -1,0 +1,29 @@
+{
+  "canon": "1.0.1",
+  "model": "opus",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 1.0879,
+      "turns": 45,
+      "seconds": 137,
+      "denied": 3,
+      "error": false,
+      "models": {
+        "claude-opus-5-5": {
+          "inputTokens": 26,
+          "outputTokens": 16488,
+          "cacheReadInputTokens": 628242,
+          "cacheCreationInputTokens": 79046
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 24,
+        "module_files": 20,
+        "banned_hits": 0,
+        "pass": true
+      }
+    }
+  ]
+}

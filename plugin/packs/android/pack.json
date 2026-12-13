@@ -1,0 +1,4 @@
+{
+  "title": "Android",
+  "detect": ["build.gradle", "build.gradle.kts", "AndroidManifest.xml"]
+}

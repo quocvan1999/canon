@@ -1,0 +1,9 @@
+{
+  "remove": [
+    "src/config/axios.ts",
+    "src/components/button/add-button.tsx",
+    "src/components/table/table.tsx",
+    "src/components/page-container.tsx"
+  ],
+  "modulesDir": "features"
+}

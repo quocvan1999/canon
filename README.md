@@ -5,7 +5,7 @@ Plugin Claude Code về chuẩn code: agent chép module chuẩn và viết ít 
 **Hướng dẫn cho người dùng (tiếng Việt):** https://quocvan1999.github.io/canon/
 **Cài cho người dùng:** `claude plugin marketplace add quocvan1999/canon && claude plugin install canon@canon`
 
-Nguyên tắc cho mọi thay đổi: an toàn để công khai (không tên công ty, khách hàng, dự án, repo, module hay entity; không đường dẫn, URL hay bí mật thật; ví dụ dùng tên chung như `products`), gọn (câu ngắn nhất mà vẫn đúng, không lặp), tiếng Anh ở mọi nơi trừ tài liệu tiếng Việt được phép (`README.md`, `docs/index.html`). Người duy trì tự làm mọi thao tác git.
+Nguyên tắc cho mọi thay đổi: an toàn để công khai (không tên công ty, khách hàng, dự án, repo, module hay entity; không đường dẫn, URL hay bí mật thật; ví dụ dùng tên chung như `products`), gọn (câu ngắn nhất mà vẫn đúng, không lặp), tiếng Anh ở mọi nơi trừ tài liệu tiếng Việt được phép (`README.md`, `docs/design.md`, `docs/index.html`). Người duy trì tự làm mọi thao tác git.
 
 ## 1. Chuẩn bị môi trường
 
@@ -45,27 +45,27 @@ canon/
 ├── CLAUDE.md                         bản đồ cho agent phát triển canon
 ├── CHANGELOG.md                      lịch sử phiên bản của plugin
 ├── LICENSE                           MIT
+├── docs/design.md                    thiết kế, lộ trình và số đo
 ├── docs/index.html                   hướng dẫn người dùng (GitHub Pages), SINH TỰ ĐỘNG
 ├── tools/
+│   ├── bench/                        bộ bài thử: fixture, variants/, tasks.json, run.py, results/
 │   ├── build-docs.py                 sinh docs/index.html
 │   ├── check.py                      quét: JSON, đường dẫn manifest, version, giới hạn kích thước, secret, tiếng Việt, denylist
 │   └── release.py                    bump version, CHANGELOG, dựng lại docs, chạy kiểm tra, in lệnh git
 └── plugin/
     ├── .claude-plugin/plugin.json    manifest: version, danh sách skills/agents, hooks
     ├── core/
-    │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại, đọc khi cần
-    │   ├── hooks/                    hooks.json, session-start (chèn rule + kit), guard (file bí mật, git/rm nguy hiểm)
-    │   ├── agents/                   code-reviewer, verifier, security-reviewer, qa-tester
-    │   └── skills/                   feedback, guide (phải gõ), debug-systematically (tự chạy), safe-git-commit (phải gõ)
-    ├── web/
-    │   ├── rules/web.md              LUÔN BẬT khi phát hiện web; web-detail.md = phần còn lại, đọc khi cần
-    │   ├── skills/                   web-feature (tự chạy), web-review, web-onboard-project (phải gõ; + kit-format.md)
-    │   └── templates/standard-module/  CURRENT + versions/<v>/ (module mẫu products)
-    └── be/ flutter/ android/         chỉ có README "chưa build"
+    │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính)
+    │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, lesson
+    │   ├── agents/                   builder, code-reviewer, security-reviewer, qa-tester
+    │   └── skills/                   feature, debug-systematically (tự chạy); review, onboard, kit (+ kit.py),
+    │                                 feedback, guide, usage (+ usage.py), safe-git-commit (phải gõ)
+    └── packs/<stack>/                pack.json (cách nhận diện); web còn có rules.md, rules-detail.md,
+                                      feature.md, review.md, onboard.md, kit-format.md, templates/standard-module/
 ```
 
-- **Luôn bật** = được `session-start` chèn vào ngữ cảnh đầu phiên: `core/rules/core.md`, rule gọn của stack phát hiện được (`<stack>/rules/<stack>.md`) và kit của repo nếu có. File chi tiết (`*-detail.md`) chỉ được liệt kê đường dẫn trong header và đọc khi việc đang làm cần đến.
-- Kit của repo nằm ở `${CLAUDE_PLUGIN_DATA}/kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`), khớp theo git remote rồi tên thư mục. Định dạng: `plugin/web/skills/web-onboard-project/kit-format.md`.
+- **Luôn bật** = được `session-start` chèn đầu phiên: `core.md`, `lanes.md` (chỉ phiên chính), `packs/<stack>/rules.md` của stack phát hiện được, kit của repo và bài học. `*-detail.md` chỉ được liệt kê đường dẫn và đọc khi cần.
+- Dữ liệu trên máy (`${CLAUDE_PLUGIN_DATA}`): `kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`, `scaffold.json` nếu cần), `lessons.md`, `touched/` (file đã sửa trong phiên). Kit khớp theo git remote; theo tên thư mục chỉ khi repo hoặc kit không có remote. Chỉ `kit.py` và hook ghi vào đây (công cụ Write bị Claude Code chặn).
 
 ## 3. Nhận và xử lý góp ý
 
@@ -86,9 +86,9 @@ canon feedback
 
 Xử lý khối này (theo `CLAUDE.md`):
 1. Tìm **đúng một chỗ** để sửa:
-   - rule luôn bật (`core.md`, `<stack>.md`) chỉ khi nó ngăn một lỗi hay gặp và tốn kém;
+   - rule luôn bật (`core.md`, `packs/<stack>/rules.md`) chỉ khi nó ngăn một lỗi hay gặp và tốn kém;
    - không thì `*-detail.md`;
-   - rule của module mẫu: `CONTRACT.md` / `BLOCKLIST.md` (kèm lệnh grep khi được);
+   - rule của module mẫu: `CONTRACT.md` / `BLOCKLIST.md` (luật máy kiểm được thì thêm vào `check_module.py`);
    - lỗi quy trình: skill hoặc agent; lỗi của hook: script hook.
 2. Tìm toàn bộ `plugin/` xem đã có cùng rule chưa. Sửa dòng có sẵn, không thêm câu thứ hai nói cùng một điều. Nếu file luôn bật sẽ phình ra thì rút gọn chỗ khác.
 3. Nếu code mẫu sai: sửa mẫu và typecheck lại (mục 5).
@@ -100,7 +100,7 @@ Xử lý khối này (theo `CLAUDE.md`):
 
 | Kiểm tra | Giới hạn |
 | --- | --- |
-| `core.md` + `web.md` (rule luôn bật) | ≤ 3.500 ký tự (mục tiêu ~3.000) |
+| `core.md` + `rules.md` của từng stack | ≤ 3.500 ký tự (mục tiêu ~3.000) |
 | Mô tả skill (`description`) | ≤ 260 ký tự |
 | `SKILL.md` | ≤ 200 dòng |
 
@@ -114,7 +114,7 @@ Ngoài ra Claude Code giới hạn `additionalContext` của hook ở 10.000 ký
 **Skill tự chạy và phải gõ**
 - Có `disable-model-invocation: true` trong frontmatter = **phải gõ** (chỉ chạy khi người dùng gõ lệnh).
 - Không có dòng đó = **tự chạy** (Claude có thể tự chọn).
-- Hiện tự chạy: `web-feature`, `debug-systematically`. Phải gõ: `web-review`, `web-onboard-project`, `feedback`, `guide`, `safe-git-commit`.
+- Hiện tự chạy: `feature`, `debug-systematically`. Phải gõ: `review`, `onboard`, `kit`, `feedback`, `guide`, `usage`, `safe-git-commit`.
 - Đổi nhãn này thì cập nhật bảng trong guide (`tools/build-docs.py`) và `plugin/core/skills/guide/SKILL.md`.
 
 **Bẫy thường gặp**
@@ -124,39 +124,39 @@ Ngoài ra Claude Code giới hạn `additionalContext` của hook ở 10.000 ký
 
 ## 5. Module mẫu
 
-`plugin/web/templates/standard-module/`:
-- `CURRENT`: chứa số phiên bản đang dùng (hiện `1.1.1`). Skill và hook đọc file này.
+`plugin/packs/web/templates/standard-module/`:
+- `CURRENT`: chứa số phiên bản đang dùng. Skill, hook và bench đọc file này.
 - `versions/<v>/`:
   - `src/modules/products/`: module mẫu thật, đã typecheck (25 file).
   - `README.md`: có gì trong template, thứ tự đọc, tên placeholder.
   - `CONTRACT.md`: ngân sách kích thước, rule code, ghi chú từng lớp, thứ tự file, việc chưa có mẫu.
-  - `BLOCKLIST.md`: điều review chặn và lệnh grep kiểm tra.
+  - `BLOCKLIST.md`: điều review chặn.
+  - `check_module.py`: script kiểm tra module; hook `core/hooks/module-check` chạy nó khi Claude kết thúc. Script khai báo `EXTENSIONS`, `module_of(path)`, `findings(dir)`, `notes(dir)` để hook dùng được cho mọi stack.
   - `SLOTS.md`: từng import dùng chung và hành vi module dựa vào; kit của repo ánh xạ slot sang file thật.
   - `CHANGELOG.md`: lịch sử của template.
   - `registration/`: snippet đăng ký quyền, menu, route.
+  - `scaffold.py`: sinh module CRUD từ một đoạn JSON. File không phụ thuộc trường dữ liệu được chép và đổi tên từ mẫu; `types`, `schemas`, `columns`, form… do script viết theo dáng mẫu. `--config` nhận `scaffold.json` của kit (thư mục module, đường dẫn và tên import, chữ giao diện). **Sửa module mẫu thì phải xem lại script này.**
 
 **Tạo phiên bản mới** khi hành vi hoặc code mẫu đổi:
 1. Chép `versions/<CURRENT>/` sang `versions/<mới>/`.
 2. Sửa, thêm mục vào `CHANGELOG.md` bên trong phiên bản đó.
 3. Đổi `CURRENT` sang số mới.
 4. Giữ **3 phiên bản mới nhất**; xoá bản cũ hơn. Không file nào ngoài `CURRENT` và chính template được ghi cứng số phiên bản.
-5. Typecheck lại mẫu web: dựng project nháp ngoài repo gồm mẫu, stub cho các slot và các gói ở `SLOTS.md` § 1; mẫu phải qua `tsc --strict` và các grep `BLOCKLIST.md` § 2 phải sạch.
+5. Typecheck lại mẫu web: dựng project nháp ngoài repo gồm mẫu, stub cho các slot và các gói ở `SLOTS.md` § 1; mẫu phải qua `tsc --strict` và `check_module.py` trên mẫu phải ra 0 lỗi. `tools/bench/run.py --setup-only` typecheck luôn mã do `scaffold.py` sinh ra.
 
 ## 6. Dựng stack mới (be / flutter / android)
 
-Bắt đầu từ dự án chuẩn mà người duy trì chỉ định (chỉ đọc; bỏ qua `.env*`, keystore, secret). Chọn một module mẫu hoàn chỉnh và các file đăng ký của nó. Tạo `plugin/<stack>/` theo mẫu `web/`:
+Bắt đầu từ dự án chuẩn mà người duy trì chỉ định (chỉ đọc; bỏ qua `.env*`, keystore, secret). Chọn một module mẫu hoàn chỉnh và các file đăng ký của nó. Thêm vào `plugin/packs/<stack>/` theo mẫu `web/`, **không cần sửa core hay `plugin.json`**:
 
-- **Rule:** `rules/<stack>.md` gọn (~1.700 ký tự: chỉ dẫn chính, bố cục, vài rule quan trọng nhất, danh sách cấm) và `rules/<stack>-detail.md` (phần còn lại, theo chủ đề, không lặp).
-- **Template:** `templates/standard-module/versions/1.0.0/` + `CURRENT`: module mẫu (tên chung, ít code nhất, đã typecheck/compile), `CONTRACT.md`, `BLOCKLIST.md`, `SLOTS.md`, `README.md`, `CHANGELOG.md`, `registration/`.
-- **Skill:** `<stack>-feature` (tự chạy), `<stack>-review` (phải gõ; chỉ diff chưa commit, chỉ lệnh git đọc), `<stack>-onboard-project` (phải gõ; + `kit-format.md`). Mô phỏng các skill web; mỗi `SKILL.md` dưới 200 dòng, mô tả dưới ~200 ký tự, có bước cuối bắt buộc chạy kiểm tra BLOCKLIST.
-- **Nhận diện stack:** `detect_stacks()` trong `plugin/core/hooks/session-start` (quét tối đa 2 cấp: `package.json` → web, `*.csproj` → be, `pubspec.yaml` → flutter, `build.gradle`/`build.gradle.kts`/`AndroidManifest.xml` → android; repo flutter bỏ nhãn android). Stack chưa có `rules/<stack>.md` được báo "no rules yet".
-- **Đăng ký:** thêm `./<stack>/skills/` vào `skills` của `plugin/.claude-plugin/plugin.json`; thay README placeholder của stack; cập nhật bản đồ trong `CLAUDE.md`.
+- **Rule:** `rules.md` gọn (~1.700 ký tự) và `rules-detail.md`.
+- **Template:** `templates/standard-module/versions/1.0.0/` + `CURRENT`: module mẫu đã typecheck/compile, `CONTRACT.md`, `BLOCKLIST.md`, `SLOTS.md`, `README.md`, `CHANGELOG.md`, `registration/`, `check_module.py`.
+- **Lệnh:** `feature.md`, `review.md`, `onboard.md`, `kit-format.md`. Các skill chung `feature`/`review`/`onboard` đọc các file này.
+- **Nhận diện:** `pack.json` (`detect`: mẫu tên file, quét tối đa 2 cấp; `contains`: regex file đó phải khớp, không bắt buộc; `hides`: stack bị che, ví dụ flutter che android).
 
 Checklist:
 - [ ] Rule gọn + chi tiết, không lặp; ngân sách luôn bật vẫn đạt.
-- [ ] Module mẫu đã typecheck/compile; `BLOCKLIST.md` có lệnh grep.
-- [ ] 3 skill đúng nhãn tự chạy/phải gõ.
-- [ ] `plugin.json` đã liệt kê thư mục skill mới.
+- [ ] Module mẫu đã typecheck/compile; có script kiểm tra.
+- [ ] Đủ `feature.md`, `review.md`, `onboard.md`, `kit-format.md`, `pack.json`.
 - [ ] Tên đã chung chung; `python3 tools/check.py` 0 problem.
 - [ ] Guide người dùng và `plugin/core/skills/guide/SKILL.md` cập nhật tình trạng stack.
 
@@ -169,14 +169,42 @@ claude plugin validate --strict .      # kiểm tra cả marketplace
 python3 tools/build-docs.py            # sinh lại docs/index.html
 ```
 
-Chỉ kiểm được trên Claude Code thật (thử bằng `--plugin-dir ./plugin`):
-- [ ] Matcher `^canon:` của `SubagentStart` có khớp tên agent dạng plugin không.
-- [ ] `disallowedTools` của các agent chỉ đọc (code-reviewer, verifier, security-reviewer) có chặn đúng Write/Edit không.
-- [ ] `/canon:web-review` chạy grep mà không hỏi quyền (`allowed-tools`).
-- [ ] Claude có tự chọn `web-feature` khi người dùng chỉ mô tả tính năng không.
-- [ ] Auto-update chỉ áp dụng khi version đổi.
+Đã kiểm trên Claude Code thật (chạy lại khi đổi hook hoặc agent; thử bằng `--plugin-dir ./plugin`):
+- `SubagentStart` khớp `^canon:`: subagent nhận quy tắc.
+- Agent có `disallowedTools` không có Write/Edit, nhưng vẫn chạy được Bash, nên chưa chỉ đọc hoàn toàn.
+- Hook `Stop` chặn được; phải thoát khi `stop_hook_active`, nếu không sẽ lặp.
+- Công cụ Read đọc file plugin bị hỏi quyền nếu không có hook `allow-own-read`.
+- Ghi vào dữ liệu plugin bằng Write bị chặn; script hoặc hook ghi được.
+- Claude có thể tự chọn `feature` khi được yêu cầu thêm màn hình (Opus chọn; Sonnet lần đo gần nhất làm thẳng theo quy tắc đã chèn).
+- Trên Opus, quy tắc giao việc ở `lanes.md` phải viết dứt khoát thì `builder` mới được dùng.
+- Dòng `canon-lesson:` được ghi và được nhớ ở phiên sau.
+- `onboard` lưu kit bằng `kit.py`; ở chế độ quyền mặc định có thể bị hỏi quyền cho lệnh Bash.
 
-## 8. Phát hành
+Chưa kiểm:
+- [ ] `/canon:review` chạy script mà không hỏi quyền (`allowed-tools`).
+- [ ] `/canon:feedback` tạo Issue thật bằng `gh`.
+- [ ] `guard` mới chỉ thử bằng JSON đưa vào hook, chưa thử trong phiên thật.
+- [ ] Auto-update chỉ áp dụng khi version đổi.
+- [ ] `scaffold.py` và `scaffold.json` mới chạy trên fixture, chưa thử trên dự án thật; chưa kiểm Prettier.
+- [ ] `onboard` chưa được thử tự viết `scaffold.json`.
+
+## 8. Bộ bài thử
+
+`tools/bench/run.py` chạy các việc cố định trong `tasks.json` trên bản sao của một app nhỏ (`fixture/` + module mẫu `CURRENT`), dùng plugin trong `./plugin`, rồi ghi chi phí, token, số lượt và kết quả kiểm tra vào `tools/bench/results/`. Dùng để so trước và sau khi sửa canon. Lần chạy đầu cần mạng để `npm install`; **mỗi lần chạy có gọi model và tốn token thật**.
+
+```bash
+python3 tools/bench/run.py --workdir <thư mục ngoài repo> --setup-only                    # chỉ dựng và typecheck, không gọi model
+python3 tools/bench/run.py --workdir <thư mục ngoài repo> --model sonnet --label <tên>    # chạy thật
+```
+
+Tuỳ chọn:
+- `--repeat N`: mỗi bài chạy N lần. `--task <id>`: chỉ chạy một bài.
+- `--no-plugin`: chạy không có canon, làm số đối chứng.
+- `--variant deviating`: đổi fixture thành repo lệch chuẩn (tên export, đường dẫn, thư mục module) kèm kit ở `variants/deviating/`. Thêm `--no-scaffold-config` để bỏ `scaffold.json` khỏi kit. Khi chạy có plugin, kit được chép tạm vào `~/.claude/plugins/data/canon-inline/` rồi xoá.
+
+So sánh các file kết quả cùng model. Một lần chạy mỗi bài còn dao động; chạy vài lần trước khi kết luận.
+
+## 9. Phát hành
 
 **Khi nào bump:** mọi thay đổi dưới `plugin/` cần bump, nếu không người dùng có thể không nhận bản mới. Chỉ đổi tài liệu (README, docs, tools) thì không bump.
 

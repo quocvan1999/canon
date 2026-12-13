@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 — 2026-12-13
+- Stacks moved to packs/; commands web-feature, web-review, web-onboard-project are now feature, review, onboard. Agent verifier merged into code-reviewer.
+- New: builder agent and working lanes, /canon:kit (export/import, lessons), /canon:usage, automatic module checks, local lessons.
+- Standard module 1.2.0: check_module.py and scaffold.py (CRUD module from a short spec, adapted to the repo by scaffold.json in the kit).
+- Guard: asks before push, publish, deploy and database writes; sees nested shell commands and more secret reads; no longer blocks catch-all search globs.
+- Web stack is detected only when package.json has react-dom.
+
 ## 1.0.1 — 2026-12-09
 - Guide skill lists every skill and subagent with auto/manual marks and matches the published guide
 

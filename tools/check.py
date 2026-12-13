@@ -20,7 +20,7 @@ GENERIC = [
     ("url with credentials", re.compile(r"[a-z]+://[^/\s:@]+:[^/\s@]+@")),
 ]
 VI_CHARS = re.compile("[\u0102\u0103\u00c2\u00e2\u00ca\u00ea\u00d4\u00f4\u01a0\u01a1\u01af\u01b0\u0110\u0111\u1ea0-\u1ef9]")
-VI_ALLOWED = {"docs/index.html", "tools/build-docs.py", ".claude-plugin/marketplace.json", "plugin/.claude-plugin/plugin.json", "LICENSE", "README.md"}
+VI_ALLOWED = {"docs/index.html", "tools/build-docs.py", ".claude-plugin/marketplace.json", "plugin/.claude-plugin/plugin.json", "LICENSE", "README.md", "docs/design.md"}
 BINARY_EXT = {".png", ".jpg", ".gif", ".ico", ".tgz", ".zip"}
 
 
@@ -82,13 +82,13 @@ def main():
         problems.append("manifest check failed: %s" % e)
 
     sizes = 0
-    for stack in ("core", "web", "be", "flutter", "android"):
-        c = os.path.join(ROOT, "plugin", stack, "rules", stack + ".md")
-        if os.path.isfile(c):
-            sizes += len(read(c)) if stack in ("core", "web") else 0
-    if sizes > 3500:
-        problems.append("always-on budget: core + web compact rules are %d chars (limit ~3,500)" % sizes)
-    notes.append("always-on core + web compact rules: %d chars" % sizes)
+    core = len(read(os.path.join(ROOT, "plugin/core/rules/core.md")))
+    for c in sorted(glob.glob(os.path.join(ROOT, "plugin/packs/*/rules.md"))):
+        sizes = core + len(read(c))
+        stack = os.path.basename(os.path.dirname(c))
+        if sizes > 3500:
+            problems.append("always-on budget: core + %s compact rules are %d chars (limit ~3,500)" % (stack, sizes))
+        notes.append("always-on core + %s compact rules: %d chars" % (stack, sizes))
 
     for p in glob.glob(os.path.join(ROOT, "plugin", "**", "SKILL.md"), recursive=True):
         text = read(p)

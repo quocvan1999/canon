@@ -1,0 +1,35 @@
+{
+  "canon": "1.0.1",
+  "model": "opus",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 0.8977,
+      "turns": 13,
+      "seconds": 167,
+      "denied": 7,
+      "error": false,
+      "models": {
+        "claude-opus-5-5": {
+          "inputTokens": 22,
+          "outputTokens": 3663,
+          "cacheReadInputTokens": 486402,
+          "cacheCreationInputTokens": 32561
+        },
+        "claude-sonnet-5-5": {
+          "inputTokens": 26,
+          "outputTokens": 22301,
+          "cacheReadInputTokens": 617555,
+          "cacheCreationInputTokens": 72719
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 23,
+        "module_files": 19,
+        "banned_hits": 0,
+        "pass": true
+      }
+    }
+  ]
+}

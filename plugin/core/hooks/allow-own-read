@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Allow the Read tool on canon's own files (plugin folder and local kits) without a prompt. Nothing else."""
+import json
+import os
+import sys
+
+
+def inside(path, root):
+    return bool(root) and path.startswith(os.path.realpath(root) + os.sep)
+
+
+def main():
+    data = json.load(sys.stdin)
+    if data.get("tool_name") != "Read":
+        return
+    path = (data.get("tool_input") or {}).get("file_path")
+    if not path:
+        return
+    path = os.path.realpath(path)
+    plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA", "")
+    if inside(path, os.environ.get("CLAUDE_PLUGIN_ROOT")) or inside(path, plugin_data and os.path.join(plugin_data, "kits")):
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "allow",
+            "permissionDecisionReason": "canon reads its own rules, templates and kits",
+        }}))
+
+
+try:
+    main()
+except Exception:
+    pass

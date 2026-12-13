@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import fnmatch
 import json
 import os
 import re
@@ -31,7 +32,31 @@ def normalize_remote(url):
     return re.sub(r"(\.git)?/*$", "", url)
 
 
-def detect_stacks(base, depth=2):
+def load_packs():
+    """{stack: pack.json}; a new stack is a new folder, not a code change."""
+    packs = {}
+    base = os.path.join(ROOT, "packs")
+    for name in sorted(os.listdir(base) if os.path.isdir(base) else []):
+        try:
+            with open(os.path.join(base, name, "pack.json"), encoding="utf-8") as f:
+                packs[name] = json.load(f)
+        except Exception:
+            continue
+    return packs
+
+
+def has_text(path, pattern):
+    """True when the pack sets no `contains`, or the matched file matches it."""
+    if not pattern:
+        return True
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            return bool(re.search(pattern, f.read(200_000)))
+    except OSError:
+        return False
+
+
+def detect_stacks(base, packs, depth=2):
     stacks = set()
     for cur, dirs, files in os.walk(base):
         level = os.path.relpath(cur, base).count(os.sep) + (cur != base)
@@ -40,17 +65,12 @@ def detect_stacks(base, depth=2):
             if level < depth
             else []
         )
-        names = set(files)
-        if "package.json" in names:
-            stacks.add("web")
-        if any(f.endswith(".csproj") for f in files):
-            stacks.add("be")
-        if "pubspec.yaml" in names:
-            stacks.add("flutter")
-        if names & {"build.gradle", "build.gradle.kts", "AndroidManifest.xml"}:
-            stacks.add("android")
-    if "flutter" in stacks:
-        stacks.discard("android")
+        for stack, pack in packs.items():
+            if any(fnmatch.fnmatch(f, rx) and has_text(os.path.join(cur, f), pack.get("contains"))
+                   for rx in pack.get("detect", []) for f in files):
+                stacks.add(stack)
+    for stack in list(stacks):
+        stacks.difference_update(packs[stack].get("hides", []))
     return stacks
 
 
@@ -72,11 +92,23 @@ def find_kits(repo_dir):
                     match = json.load(f).get("match", {})
             except Exception:
                 continue
-            if remote and normalize_remote(match.get("gitRemote", "")) == remote:
+            kit_remote = normalize_remote(match.get("gitRemote", ""))
+            if remote and kit_remote == remote:
                 by_remote.append((stack, repo, kit))
-            elif match.get("folder") == folder:
+            elif match.get("folder") == folder and not (remote and kit_remote):
                 by_folder.append((stack, repo, kit))
     return by_remote or by_folder
+
+
+def stale_paths(kit, repo_dir):
+    """Source paths the kit names that no longer exist in the repo."""
+    try:
+        with open(os.path.join(kit, "rules.md"), encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return []
+    paths = re.findall(r"`([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+\.(?:tsx?|jsx?|cs|dart|kt|json))`", text)
+    return sorted({p for p in paths if not os.path.exists(os.path.join(repo_dir, p))})
 
 
 def read(path):
@@ -97,12 +129,15 @@ def main():
     except Exception:
         version = "?"
 
-    stacks = sorted(detect_stacks(project))
+    packs = load_packs()
+    stacks = sorted(detect_stacks(project, packs))
     kits = find_kits(repo_dir)
     pieces = [("core rules", os.path.join(ROOT, "core", "rules", "core.md"))]
+    if payload.get("hook_event_name") != "SubagentStart":
+        pieces.append(("working lanes", os.path.join(ROOT, "core", "rules", "lanes.md")))
     missing = []
     for stack in stacks:
-        path = os.path.join(ROOT, stack, "rules", stack + ".md")
+        path = os.path.join(ROOT, "packs", stack, "rules.md")
         if os.path.isfile(path):
             pieces.append((stack + " rules", path))
         else:
@@ -112,25 +147,35 @@ def main():
             path = os.path.join(kit, name)
             if os.path.isfile(path):
                 pieces.append(("kit %s/%s %s" % (stack, repo, name), path))
+    lessons = os.path.join(DATA, "lessons.md")
+    if DATA and os.path.isfile(lessons):
+        pieces.append(("lessons from this user's earlier corrections", lessons))
 
     head = "canon %s | stacks: %s | kit: %s" % (
         version,
         ", ".join(stacks) or "none detected",
         ", ".join("%s/%s" % (s, r) for s, r, _ in kits)
-        or ("none (run /canon:web-onboard-project to create one)" if "web" in stacks else "none"),
+        or ("none (offer the user /canon:onboard)" if any(os.path.isfile(os.path.join(ROOT, "packs", s, "onboard.md")) for s in stacks) else "none"),
     )
     details = ["core/rules/core-detail.md"] + [
-        "%s/rules/%s-detail.md" % (s, s)
+        "packs/%s/rules-detail.md" % s
         for s in stacks
-        if os.path.isfile(os.path.join(ROOT, s, "rules", s + "-detail.md"))
+        if os.path.isfile(os.path.join(ROOT, "packs", s, "rules-detail.md"))
     ]
     head += "\ncanon root: %s\ndetails (read when the task touches them): %s" % (ROOT, ", ".join(details))
-    if "web" in stacks:
+    for stack in stacks:
+        template = os.path.join("packs", stack, "templates", "standard-module")
         try:
-            current = read(os.path.join(ROOT, "web", "templates", "standard-module", "CURRENT"))
-            head += "\nstandard module: web/templates/standard-module/versions/%s/" % current
+            head += "\n%s standard module: %s/versions/%s/" % (stack, template, read(os.path.join(ROOT, template, "CURRENT")))
         except Exception:
             pass
+    for stack, _, kit in kits:
+        config = os.path.join(kit, "scaffold.json")
+        if os.path.isfile(config):
+            head += "\n%s scaffold config (pass as --config): %s" % (stack, config)
+    stale = [p for _, _, kit in kits for p in stale_paths(kit, repo_dir)]
+    if stale:
+        head += "\nkit may be stale, paths not found: %s (offer /canon:onboard)" % ", ".join(stale[:5])
     if missing:
         head += "\ncanon has no rules yet for: %s (core rules and guard only; no onboarding)" % ", ".join(missing)
     parts, to_read = [head], []
