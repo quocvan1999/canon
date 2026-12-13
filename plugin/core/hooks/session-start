@@ -121,6 +121,8 @@ def main():
         payload = json.load(sys.stdin)
     except Exception:
         payload = {}
+    if payload.get("agent_type") == "canon:scout":
+        return  # read-only search worker: no rules, so it starts cheap
     project = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
     repo_dir = git(project, "rev-parse", "--show-toplevel") or project
     try:

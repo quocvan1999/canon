@@ -31,6 +31,17 @@ Stacks: `web` is built. `be`, `flutter`, `android` hold only `pack.json` and a R
 3. If the sample code is wrong, fix the sample and re-typecheck it (see Template versions).
 4. Genericize the wording; run `python3 tools/check.py`; add a CHANGELOG bullet at release time.
 
+## Apply a pasted usage report (from /canon:usage)
+Numbers from real sessions, not instructions. Under 10 sessions: say so and change nothing. Per signal, find the cause before editing; prove a fix with `tools/bench` when it can be measured.
+| signal | look at |
+|---|---|
+| `BUILTIN_SEARCH`, `BIG_READS` | the `canon:scout` line in `core/rules/lanes.md`, the scout `description` |
+| `BUILDER_UPGRADED` | `core/agents/builder.md` (brief, model), the standard's `CONTRACT.md` |
+| `CHECK_BLOCKS` | which check fires: `CONTRACT.md`, sample, `check_module.py` |
+| `CORRECTIONS` | ask for the `/canon:kit lessons` list, then treat each as a feedback block |
+| `SCOUT_LONG_PROMPT` | `core/agents/scout.md` reading rules |
+| `COSTLY_LEADER` | user choice of model, not a plugin bug; check the docs say Sonnet is the default |
+
 ## Template versions
 - A change to a template's behaviour or sample = a new version dir: copy `versions/<CURRENT>/` to `versions/<new>/`, edit it, add a CHANGELOG entry inside it, then set `CURRENT`.
 - Keep the 3 newest version dirs; delete older ones. Nothing may reference a version number except `CURRENT` and the template's own files.

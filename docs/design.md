@@ -190,9 +190,25 @@ Claude Code đã có bộ nhớ tự động theo từng dự án và tự ghi l
 
 1. Leader mặc định **Sonnet**. Dùng Opus cho việc khó hoặc rủi ro, lúc đó mới giao phần viết code cho `builder`.
 2. `reviewer` chỉ chạy tự động ở làn Rủi ro; làn Chuẩn dựa vào script kiểm tra.
-3. Chưa làm `scout` và `runner` cho tới khi số đo cho thấy cần.
+3. `scout` (Haiku, effort low, không nạp quy tắc) lo việc đọc nhiều, kiêm luôn `runner`; số đo ở mục "Đo Haiku".
 4. Plugin tự cho phép **đọc** file của chính nó, để người dùng không bị hỏi quyền.
 5. Ghi bài học bằng dòng đánh dấu và hook.
+
+### Đo Haiku (USD quy đổi, trung bình 3 lần)
+
+| Bài | Sonnet tự làm | Sonnet giao Haiku đọc | Haiku tự làm |
+|---|---|---|---|
+| Đọc 40 file tìm thiếu kiểm quyền | 0,096 | 0,057 | 0,008 |
+| Phân tích log 3.700 dòng | 0,143 | 0,044 | 0,006 |
+| Thêm màn hình (`tools/bench`) | 0,205 | chưa đo | 0,020 |
+| Thêm cột (`tools/bench`) | 0,126 | chưa đo | 0,008 |
+
+- Mọi lượt đều đạt kiểm tra; bài còn dễ, chưa thử nghiệp vụ khó hay sửa lỗi.
+- Giao việc chậm hơn 2-4 lần. Việc tra một chỗ gần như không lợi.
+- `builder` Haiku dưới Leader Sonnet, ép giao trong câu lệnh: thêm màn hình 0,147 so với 0,206 USD, sửa 6 file 0,184 so với 0,249 USD (rẻ hơn khoảng 25-30%), đạt 6/6; thêm màn hình chậm hơn (53 so với 32 giây).
+- Không ép thì Sonnet không giao (0/6, kết quả ở file `builder-haiku`), nên `lanes.md` vẫn bảo Sonnet tự viết; `builder` đổi sang Haiku cho đường Opus (chưa đo), không đạt thì gọi lại bằng Sonnet; việc rủi ro không để Haiku viết.
+- Qua `lanes.md` thật (không ép trong câu hỏi): bài log giao `scout`, trung bình 0,074 USD so với khoảng 0,15 khi Sonnet tự làm, chậm hơn khoảng 2,5 lần. Bài quét 40 file Sonnet vẫn tự grep (0/2 lần giao).
+- `scout` phải grep trước; đọc nguyên log thì riêng nó tốn khoảng 0,08 USD.
 
 ### Đợt 3, bài thử với Sonnet
 

@@ -146,7 +146,10 @@ def checks(task, path):
                                                        "src/constants/permission-code.ts"))
         out["pass"] = out["typecheck"] and 18 <= len(files) <= 30 and out["banned_hits"] == 0
     else:
-        out["pass"] = out["typecheck"] and 0 < len(changed) <= task["max_changed"]
+        diff = sh(["git", "diff", "HEAD"], path).stdout
+        added = "\n".join(line for line in diff.splitlines() if line.startswith("+"))
+        out["missing"] = [rx for rx in task.get("must", []) if not re.search(rx, added)]
+        out["pass"] = out["typecheck"] and 0 < len(changed) <= task["max_changed"] and not out["missing"]
     return out
 
 
@@ -173,6 +176,7 @@ def main():
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--task", action="append", help="task id; repeat (default: all)")
     ap.add_argument("--label", default="run")
+    ap.add_argument("--tasks", default=os.path.join(HERE, "tasks.json"), help="task list")
     ap.add_argument("--budget", type=float, default=3.0, help="USD cap per task")
     ap.add_argument("--plugin", default=os.path.join(ROOT, "plugin"), help="plugin folder to measure")
     ap.add_argument("--no-plugin", action="store_true", help="run without canon")
@@ -214,7 +218,7 @@ def main():
     if args.setup_only:
         return
 
-    with open(os.path.join(HERE, "tasks.json"), encoding="utf-8") as f:
+    with open(args.tasks, encoding="utf-8") as f:
         tasks = [t for t in json.load(f) if not args.task or t["id"] in args.task]
     with open(os.path.join(ROOT, "plugin", ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
         version = json.load(f)["version"]

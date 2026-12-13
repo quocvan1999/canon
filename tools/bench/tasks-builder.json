@@ -1,0 +1,13 @@
+[
+  {
+    "id": "crud",
+    "prompt": "Add a suppliers list screen: keyword and active/inactive filters, paging, create/edit dialog. Backend record: id (string), code (string, required), name (string, required), isActive (boolean). Endpoints: GET /suppliers/get-list, POST /suppliers/create, PUT /suppliers/update/{id}. Permission code SUPPLIERS exists in the backend. The file plan is approved in advance: do not wait for approval, implement, register it and run the typecheck.",
+    "expect": "src/modules/suppliers"
+  },
+  {
+    "id": "fields",
+    "prompt": "Add two backend fields to products: quantity (integer, required, 0 or more) and unitPrice (number, required, 0 or more). Show both as inputs in the create/edit dialog and as table columns, plus a computed Total column (quantity x unitPrice) formatted as money. The file plan is approved in advance: do not wait for approval, implement and run the typecheck.",
+    "max_changed": 10,
+    "must": ["quantity", "unitPrice", "Total"]
+  }
+]

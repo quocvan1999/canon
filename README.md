@@ -57,9 +57,9 @@ canon/
     ├── core/
     │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính)
     │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, lesson
-    │   ├── agents/                   builder, code-reviewer, security-reviewer, qa-tester
+    │   ├── agents/                   builder, scout, code-reviewer, security-reviewer, qa-tester
     │   └── skills/                   feature, debug-systematically (tự chạy); review, onboard, kit (+ kit.py),
-    │                                 feedback, guide, usage (+ usage.py), safe-git-commit (phải gõ)
+    │                                 feedback, guide, usage (+ usage.py, effect.py), safe-git-commit (phải gõ)
     └── packs/<stack>/                pack.json (cách nhận diện); web còn có rules.md, rules-detail.md,
                                       feature.md, review.md, onboard.md, kit-format.md, templates/standard-module/
 ```
@@ -170,7 +170,7 @@ python3 tools/build-docs.py            # sinh lại docs/index.html
 ```
 
 Đã kiểm trên Claude Code thật (chạy lại khi đổi hook hoặc agent; thử bằng `--plugin-dir ./plugin`):
-- `SubagentStart` khớp `^canon:`: subagent nhận quy tắc.
+- `SubagentStart` khớp `^canon:`: subagent nhận quy tắc (trừ `canon:scout`, `session-start` bỏ qua theo `agent_type`).
 - Agent có `disallowedTools` không có Write/Edit, nhưng vẫn chạy được Bash, nên chưa chỉ đọc hoàn toàn.
 - Hook `Stop` chặn được; phải thoát khi `stop_hook_active`, nếu không sẽ lặp.
 - Công cụ Read đọc file plugin bị hỏi quyền nếu không có hook `allow-own-read`.

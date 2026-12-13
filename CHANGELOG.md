@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 — 2026-12-13
+- New `canon:scout` agent (Haiku) for broad searches and long build or test logs.
+- `canon:builder` now runs on Haiku, retries on Sonnet, and never writes risky changes on Haiku.
+- Lanes: security and code review on Opus for risky changes; accept worker output only after checks and a diff read.
+- `/canon:usage` adds a canon effect report you can send back to improve the plugin.
+- Shorter user guide: first run, daily work, checking results.
+
 ## 2.0.0 — 2026-12-13
 - Stacks moved to packs/; commands web-feature, web-review, web-onboard-project are now feature, review, onboard. Agent verifier merged into code-reviewer.
 - New: builder agent and working lanes, /canon:kit (export/import, lessons), /canon:usage, automatic module checks, local lessons.

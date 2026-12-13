@@ -11,6 +11,9 @@ import json
 import os
 import sys
 
+sys.dont_write_bytecode = True
+import effect
+
 # USD per million tokens: input, output, cache write 5m, cache write 1h, cache read.
 PRICES_AS_OF = "2026-11"
 PRICES = {
@@ -66,7 +69,7 @@ def load(root, since):
                     continue
                 old = messages.get(key)
                 if old is None or (usage.get("output_tokens") or 0) >= (old[3].get("output_tokens") or 0):
-                    messages[key] = (session, sub, model, usage, stamp)
+                    messages[key] = (session, sub, model, usage, stamp, path)
     return list(messages.values())
 
 
@@ -104,7 +107,7 @@ def summarize(entries):
     models = collections.defaultdict(collections.Counter)
     sessions = collections.defaultdict(collections.Counter)
     total = collections.Counter()
-    for session, sub, model, usage, stamp in entries:
+    for session, sub, model, usage, stamp, _ in entries:
         tokens, usd = price(model, usage)
         add(models[model + (" (subagent)" if sub else "")], tokens, usd)
         add(total, tokens, usd)
@@ -113,7 +116,7 @@ def summarize(entries):
         if sub:
             row["sub_calls"] += 1
     started = {}
-    for session, _, _, _, stamp in entries:
+    for session, _, _, _, stamp, _ in entries:
         started[session] = min(started.get(session, stamp), stamp)
     return models, sessions, total, started
 
@@ -159,6 +162,8 @@ def main():
     table("Recent sessions", [("%s %s" % (started[s][:16].replace("T", " "), s[:8]), sessions[s]) for s in recent])
     print("\nUSD = API list price as of %s, for comparison only; a subscription is not billed this way."
           " '+?' = some calls have no known price." % PRICES_AS_OF)
+    print()
+    print(effect.report(entries, price, os.path.join(config_dir(), "projects"), since, args.days))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,150 @@
+{
+  "canon": "2.0.0",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 0.0227,
+      "turns": 23,
+      "seconds": 44,
+      "denied": 3,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 28,
+          "outputTokens": 7738,
+          "cacheReadInputTokens": 649422,
+          "cacheCreationInputTokens": 61885
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.0183,
+      "turns": 27,
+      "seconds": 40,
+      "denied": 6,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 24,
+          "outputTokens": 6997,
+          "cacheReadInputTokens": 625145,
+          "cacheCreationInputTokens": 42915
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.02,
+      "turns": 31,
+      "seconds": 52,
+      "denied": 7,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 36,
+          "outputTokens": 8555,
+          "cacheReadInputTokens": 876166,
+          "cacheCreationInputTokens": 34615
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.0077,
+      "turns": 8,
+      "seconds": 16,
+      "denied": 0,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 12,
+          "outputTokens": 2110,
+          "cacheReadInputTokens": 227560,
+          "cacheCreationInputTokens": 21767
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.0079,
+      "turns": 9,
+      "seconds": 18,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 1943,
+          "cacheReadInputTokens": 314905,
+          "cacheCreationInputTokens": 18741
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.0083,
+      "turns": 10,
+      "seconds": 18,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-haiku-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 2251,
+          "cacheReadInputTokens": 318836,
+          "cacheCreationInputTokens": 19951
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "pass": true
+      }
+    }
+  ]
+}

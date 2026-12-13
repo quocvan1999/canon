@@ -1,7 +1,7 @@
 ---
 name: builder
 description: Writes one approved module or change by copying the canon standard. Use after the user approved a file plan, when the main session runs on a stronger model.
-model: sonnet
+model: haiku
 disallowedTools: Agent
 ---
 

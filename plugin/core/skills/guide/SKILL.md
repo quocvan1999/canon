@@ -12,7 +12,7 @@ Give the user this overview in chat, in their language, in under 25 lines. Read 
 - **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
 - **Check hook (web):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
 - **Guard hook:** blocks reading secret files (`.env*`, key stores); asks before any push, publish, deploy, database write, destructive git or `rm -rf`.
-- **Lanes:** small change → Claude does it; feature on Opus or stronger → `canon:builder` writes after you approve the plan; risky change → extra review agents.
+- **Lanes:** small change → Claude does it; broad search or long logs → `canon:scout` (Haiku); feature on Opus or stronger → `canon:builder` (Haiku; Sonnet for risky work) writes after you approve the plan; risky change → extra review agents.
 - **Lessons:** a correction that holds for other projects is saved on this machine and loaded in later sessions.
 
 ## Commands
@@ -23,14 +23,14 @@ Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only 
 - `/canon:onboard` (manual): create or update the repo's kit, preview first.
 - `/canon:kit [list|export|import|lessons|forget]` (manual): local kits and lessons; moving to a new machine.
 - `/canon:feedback [stack] <what went wrong>` (manual): sanitized block; filed as a GitHub Issue only after you approve.
-- `/canon:usage [--all] [--days N]` (manual): tokens and estimated cost per model and session.
+- `/canon:usage [--all] [--days N]` (manual): tokens, cost and a canon effect report you can send back to improve the plugin.
 - `/canon:safe-git-commit` (manual): commit only the task's files; never push.
 - `/canon:guide` (manual): this overview.
 
 Only `web` has a standard so far; `be`, `flutter` and `android` use the core rules and the guard.
 
 ## Subagents
-`canon:builder`, `canon:code-reviewer` (review and real checks), `canon:security-reviewer`, `canon:qa-tester`. To call one, name it in the request.
+`canon:builder`, `canon:scout` (cheap search and log reading), `canon:code-reviewer` (review and real checks), `canon:security-reviewer`, `canon:qa-tester`. To call one, name it in the request.
 
 ## Full guide
-https://quocvan1999.github.io/canon/ (Vietnamese; the same order as this overview).
+https://quocvan1999.github.io/canon/ (Vietnamese: first run, daily work, checking results).
