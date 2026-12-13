@@ -180,13 +180,13 @@ python3 tools/build-docs.py            # sinh lại docs/index.html
 - Dòng `canon-lesson:` được ghi và được nhớ ở phiên sau.
 - `onboard` lưu kit bằng `kit.py`; ở chế độ quyền mặc định có thể bị hỏi quyền cho lệnh Bash.
 
+Đã chạy thử thật trên repo nháp: `/canon:onboard` tự tạo đúng `scaffold.json`; `/canon:review` bắt được lỗi cài sẵn (lệnh typecheck gộp vẫn bị hỏi quyền).
+
 Chưa kiểm:
-- [ ] `/canon:review` chạy script mà không hỏi quyền (`allowed-tools`).
 - [ ] `/canon:feedback` tạo Issue thật bằng `gh`.
-- [ ] `guard` mới chỉ thử bằng JSON đưa vào hook, chưa thử trong phiên thật.
-- [ ] Auto-update chỉ áp dụng khi version đổi.
-- [ ] `scaffold.py` và `scaffold.json` mới chạy trên fixture, chưa thử trên dự án thật; chưa kiểm Prettier.
-- [ ] `onboard` chưa được thử tự viết `scaffold.json`.
+- [ ] `guard` phần hỏi trước push, deploy, ghi DB mới thử bằng JSON đưa vào hook.
+- [ ] Auto-update trên máy đã cài.
+- [ ] `scaffold.py` và `scaffold.json` chưa thử trên dự án thật; chưa kiểm Prettier.
 
 ## 8. Bộ bài thử
 

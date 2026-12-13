@@ -1,6 +1,6 @@
 # canon v2: thiết kế
 
-Trạng thái: đợt 1-6 đã làm trong repo, **chưa phát hành** (xem mục 12). Ký hiệu **[có]**/**[sẽ]** ở các mục dưới mô tả lúc lập kế hoạch, so với canon 1.0.1.
+Trạng thái: đợt 1-6 đã phát hành trong **2.0.0** (2026-12-13). Mục 1-11 là kế hoạch lúc thiết kế, ký hiệu **[có]**/**[sẽ]** so với canon 1.0.1; hiện trạng xem [README](../README.md) và [hướng dẫn](https://quocvan1999.github.io/canon/).
 
 ## 1. Mục tiêu
 
@@ -70,7 +70,7 @@ Không giao mọi việc cho agent con, vì mỗi agent tốn chi phí khởi đ
 
 ## 6. Kiểm tra và rào chắn
 
-- [có, chưa phát hành] Script `check_module.py` thay cho grep tay. Hook chạy nó trên module vừa sửa khi AI định kết thúc, chỉ tính dòng mới, chặn tối đa một lần.
+- [có] Script `check_module.py` thay cho grep tay. Hook chạy nó trên module vừa sửa khi AI định kết thúc, chỉ tính dòng mới, chặn tối đa một lần.
 - [có] `guard` chặn đọc file bí mật; hỏi trước lệnh git phá dữ liệu, force push và `rm -rf`.
 - [sẽ] `guard` hỏi thêm trước push thường, deploy, ghi DB.
 
@@ -90,7 +90,7 @@ plugin/
 ## 8. Kit
 
 - [có] Mô tả repo khớp với module mẫu thế nào: đường dẫn, lệnh, chỗ đăng ký. Nhận dự án theo git remote, rồi tên thư mục.
-- [có, chưa phát hành] Hai repo trùng tên thư mục không còn dùng nhầm kit: chỉ khớp theo tên khi repo hoặc kit không có remote.
+- [có] Hai repo trùng tên thư mục không còn dùng nhầm kit: chỉ khớp theo tên khi repo hoặc kit không có remote.
 
 **Cập nhật khi dự án thay đổi**
 - [có] Chạy lại onboard: xem phần khác biệt, duyệt, giữ chỗ sửa tay.
