@@ -207,6 +207,8 @@ Claude Code đã có bộ nhớ tự động theo từng dự án và tự ghi l
 - Giao việc chậm hơn 2-4 lần. Việc tra một chỗ gần như không lợi.
 - `builder` Haiku dưới Leader Sonnet, ép giao trong câu lệnh: thêm màn hình 0,147 so với 0,206 USD, sửa 6 file 0,184 so với 0,249 USD (rẻ hơn khoảng 25-30%), đạt 6/6; thêm màn hình chậm hơn (53 so với 32 giây).
 - Không ép thì Sonnet không giao (0/6, kết quả ở file `builder-haiku`), nên `lanes.md` vẫn bảo Sonnet tự viết; `builder` đổi sang Haiku cho đường Opus (chưa đo), không đạt thì gọi lại bằng Sonnet; việc rủi ro không để Haiku viết.
+- Đo lại 2026-12-16: `lanes.md` viết bắt buộc Sonnet giao `builder` vẫn 0/6 (file `lanes-must`); đổi sang ngưỡng "sửa từ 3 file" vẫn 0/3 (file `lanes-3files`). Đã bỏ cả hai câu.
+- Đặt lệnh giao vào bước viết của `feature.md`, bài thêm trường qua `/canon:feature` (file `feature-handover`): giao `builder` Haiku 2/3 lần, đạt 3/3; lần giao tốn 0,22-0,23 USD và 81-86 giây, lần tự làm 0,25 USD và 49 giây. Tiết kiệm không đáng thời gian chờ nên đã bỏ.
 - Qua `lanes.md` thật (không ép trong câu hỏi): bài log giao `scout`, trung bình 0,074 USD so với khoảng 0,15 khi Sonnet tự làm, chậm hơn khoảng 2,5 lần. Bài quét 40 file Sonnet vẫn tự grep (0/2 lần giao).
 - `scout` phải grep trước; đọc nguyên log thì riêng nó tốn khoảng 0,08 USD.
 

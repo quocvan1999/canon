@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.1 — 2026-12-16
+- New logo: guide page, README and plugin listing icon.
+
 ## 2.1.0 — 2026-12-13
 - New `canon:scout` agent (Haiku) for broad searches and long build or test logs.
 - `canon:builder` now runs on Haiku, retries on Sonnet, and never writes risky changes on Haiku.

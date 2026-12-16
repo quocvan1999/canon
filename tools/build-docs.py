@@ -123,12 +123,13 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>canon — hướng dẫn</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 :root {{ --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#fff; --code:#f6f8fa; --accent:#0969da; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --bg:#0d1117; --code:#161b22; --accent:#4493f8; }} }}
 body {{ margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }}
 main {{ max-width:820px; margin:0 auto; padding:32px 20px 80px; }}
-h1 {{ margin:0 0 4px; font-size:2rem; }} h2 {{ margin-top:2.4rem; padding-bottom:6px; border-bottom:1px solid var(--line); }} h3 {{ margin-top:1.6rem; }}
+h1 {{ display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:2rem; }} h2 {{ margin-top:2.4rem; padding-bottom:6px; border-bottom:1px solid var(--line); }} h3 {{ margin-top:1.6rem; }}
 .sub {{ color:var(--muted); margin:0 0 24px; }}
 nav {{ display:flex; flex-wrap:wrap; gap:6px 16px; margin:16px 0 8px; }} nav a {{ color:var(--accent); text-decoration:none; }}
 code {{ background:var(--code); padding:1px 5px; border-radius:4px; font-size:.9em; }}
@@ -143,7 +144,7 @@ details {{ border-top:1px solid var(--line); padding:8px 0; }} summary {{ cursor
 </head>
 <body>
 <main>
-<h1>canon</h1>
+<h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
 <p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản {version}.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 

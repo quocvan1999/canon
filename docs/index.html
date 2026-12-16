@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>canon — hướng dẫn</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
 :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#fff; --code:#f6f8fa; --accent:#0969da; }
 @media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --bg:#0d1117; --code:#161b22; --accent:#4493f8; } }
 body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
 main { max-width:820px; margin:0 auto; padding:32px 20px 80px; }
-h1 { margin:0 0 4px; font-size:2rem; } h2 { margin-top:2.4rem; padding-bottom:6px; border-bottom:1px solid var(--line); } h3 { margin-top:1.6rem; }
+h1 { display:flex; align-items:center; gap:12px; margin:0 0 4px; font-size:2rem; } h2 { margin-top:2.4rem; padding-bottom:6px; border-bottom:1px solid var(--line); } h3 { margin-top:1.6rem; }
 .sub { color:var(--muted); margin:0 0 24px; }
 nav { display:flex; flex-wrap:wrap; gap:6px 16px; margin:16px 0 8px; } nav a { color:var(--accent); text-decoration:none; }
 code { background:var(--code); padding:1px 5px; border-radius:4px; font-size:.9em; }
@@ -24,8 +25,8 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 </head>
 <body>
 <main>
-<h1>canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.1.0.</p>
+<h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.1.1.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -40,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện chỉ dự án <strong>React</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.1.0 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.1.1 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -118,6 +119,10 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.1.1 — 2026-12-16</h3>
+<ul>
+<li>New logo: guide page, README and plugin listing icon.</li>
+</ul>
 <h3>2.1.0 — 2026-12-13</h3>
 <ul>
 <li>New <code>canon:scout</code> agent (Haiku) for broad searches and long build or test logs.</li>

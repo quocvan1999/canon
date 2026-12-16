@@ -1,13 +1,14 @@
 {
   "name": "canon",
   "displayName": "canon",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Core rules, safety guard, review agents and stack standards: copy the standard, write the minimum code.",
   "author": {
     "name": "Quốc Văn"
   },
   "repository": "https://github.com/quocvan1999/canon",
   "license": "MIT",
+  "icon": "./logo.png",
   "keywords": [
     "standards",
     "react",

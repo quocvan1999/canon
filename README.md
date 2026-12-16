@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="canon" width="96">
+
 # canon — tài liệu cho người phát triển
 
 Plugin Claude Code về chuẩn code: agent chép module chuẩn và viết ít code nhất. File này hướng dẫn cách phát triển, kiểm tra và phát hành canon.
