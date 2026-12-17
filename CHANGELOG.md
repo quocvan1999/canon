@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.3.3 — 2026-12-17
+- Panel: never scrolls; it is exactly the pane's height, with the frame color to the last row.
+
 ## 2.3.2 — 2026-12-17
 - Panel: line icons, a two-column session block and a separate guard, checks and lessons block.
 - Panel: the frame fills the pane better, with square outer corners.

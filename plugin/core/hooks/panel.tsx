@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { PanelView } from '../types'
-import { cards, DONE_FOR } from './cards'
+import { cards, DONE_FOR, FRAME } from './cards'
 
 const PANE = 'canon-panel'
 const EMPTY: PanelView = {
@@ -423,8 +423,9 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
 
+    // Exactly the pane's rows: never a scrollbar, and the frame's color down to the last row.
     return (
-      <Box flexDirection="column" alignItems="center">
+      <Box flexDirection="column" alignItems="center" height={e.props.scroll.bodyRows} overflow="hidden" backgroundColor={FRAME}>
         {cards(v, e.props.scroll.bodyRows, e.props.bodyColumns).map(c => (
           <Svg source={c.source} alt={c.alt} {...(c.width ? { width: c.width } : {})} />
         ))}

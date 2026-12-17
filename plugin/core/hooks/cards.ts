@@ -3,7 +3,7 @@ import type { PanelView } from '../types'
 import { FADE_MS, headerSvg } from './cow'
 import type { Mood } from './cow'
 
-const FRAME = '#2a1f21'
+export const FRAME = '#2a1f21'
 const BOX = '#3a2b2e'
 const LINE = '#554043'
 const TEXT = '#fbf1ea'
@@ -26,8 +26,8 @@ const LINE_HEIGHT = 18
 const CELL = 33
 /** How long a finished turn keeps the cow celebrating. */
 export const DONE_FOR = 60_000
-// One pane row and column in CSS pixels. The host gives no pixel size: the row is measured on the desktop app.
-const PANE_ROW = 19
+// About one pane row and column in CSS pixels, on the low side: the host gives no pixel size, and a tall frame scrolls.
+const PANE_ROW = 18
 const PANE_COLUMN = 8
 // Rows left free below the frame: a frame as tall as the pane still scrolls by the app's padding.
 const SPARE_ROWS = 1.5
