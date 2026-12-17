@@ -36,7 +36,10 @@ function labelOf(e: object): string {
 
 /** The prompt as one short line: no injected blocks, and nothing that looks like a secret. */
 function promptOf(text: string): string {
-  const line = text
+  // A slash command arrives as tags only: keep its name and arguments.
+  const name = text.match(/<command-name>\/?([^<]+)<\/command-name>/)?.[1]
+  const args = text.match(/<command-args>([^<]*)<\/command-args>/)?.[1] ?? ''
+  const line = (name ? `/${name} ${args}` : text)
     .replace(/<([a-z_-]+)[^>]*>[\s\S]*?<\/\1>/g, '')
     .replace(/\s+/g, ' ')
     .trim()

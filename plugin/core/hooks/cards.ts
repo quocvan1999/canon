@@ -101,49 +101,71 @@ const glyph = (tool: string): Icon =>
   tool.startsWith('mcp__') ? 'plug' : tool === 'Bash' ? 'terminal' : tool === 'Agent' ? 'agents'
     : ['Edit', 'Write', 'NotebookEdit'].includes(tool) ? 'pencil' : ['Read', 'Grep', 'Glob'].includes(tool) ? 'file' : 'dot'
 
+const isWorking = (v: PanelView) => v.turnStartedAt > 0 && v.turnMs === undefined
+
+/** What the main session itself is doing: a sub agent's calls are not its own. */
+function mainDoing(v: PanelView): string {
+  if (!isWorking(v)) return v.turn === 0 ? 'idle' : 'turn done'
+  if (v.isAsking) return 'waiting for you'
+  const call = [...v.calls].reverse().find(c => !c.isAgent && c.ms === undefined)
+  if (!call) return 'thinking'
+
+  return call.tool === 'Agent' ? 'waiting for a sub agent' : call.label
+}
+
+/** Two lines: an icon, who and how long, then what about and what now. */
+function agentRow(y: number, isBusy: boolean, name: string, time: string, about: string, doing: string): string {
+  return (
+    icon(isBusy ? 'activity' : 'ok', LEFT, y, isBusy ? PINK : GREEN) +
+    text(LEFT + 18, y, cut(name, 40), isBusy ? PINK : DIM, 12, 'font-weight="700"') +
+    right(y, time) +
+    text(LEFT + 18, y + 15, cut(about, 28), isBusy ? TEXT : DIM, 11) +
+    right(y + 15, cut(doing, 30), isBusy ? TEXT : DIM, 10)
+  )
+}
+
 /** The turn: what was asked, for how long, on which model and since when. */
 function turnSection(v: PanelView): Section {
   const elapsed = v.turnStartedAt === 0 ? '' : seconds(v.turnMs ?? Math.max(0, v.now - v.turnStartedAt))
   const facts = [v.model ? modelName(v.model) : 'Main', `turn ${v.turn}`]
   if (v.turnStartedAt > 0) facts.push(`from ${clock(v.turnStartedAt)}`)
 
+  const empty = isWorking(v) ? 'Working' : 'Waiting for a prompt'
+
   return {
     height: 54,
     body: top =>
       icon('chat', LEFT, top + 23, PINK, 13) +
-      text(LEFT + 20, top + 23, v.prompt === '' ? 'Waiting for a prompt' : cut(v.prompt, 35), v.prompt === '' ? DIM : TEXT, 13, 'font-weight="700"') +
+      text(LEFT + 20, top + 23, v.prompt === '' ? empty : cut(v.prompt, 35), v.prompt === '' ? DIM : TEXT, 13, 'font-weight="700"') +
       right(top + 23, elapsed, v.turnMs === undefined ? PINK : DIM, 12) +
       text(LEFT + 20, top + 42, facts.join(' · '), DIM, 11),
   }
 }
 
-/** Two agents, two lines each: who and how long, then the task and what it is doing now. */
+/** The main session first, then two sub agents, so who is working is always in sight. */
 function agentsSection(v: PanelView): Section {
   // Running ones first, then the newest.
   const list = [...v.agents].reverse().sort((a, b) => Number(a.isDone) - Number(b.isDone))
   const running = v.agents.filter(a => !a.isDone).length
+  const main = ['main', v.model ? modelName(v.model) : ''].filter(Boolean).join(' · ')
+  const elapsed = v.turnStartedAt === 0 ? '' : seconds(v.turnMs ?? Math.max(0, v.now - v.turnStartedAt))
 
   return {
-    height: 98,
+    height: 132,
     body: top =>
       title('agents', top, 'agents') +
-      right(top + 18, v.agents.length === 0 ? '' : `${running} running · ${v.agents.length - running} done`, running ? PINK : DIM, 10) +
+      right(top + 18, v.agents.length === 0 ? '' : `sub: ${running} running · ${v.agents.length - running} done`, running ? PINK : DIM, 10) +
+      agentRow(top + 38, isWorking(v), main, elapsed, isWorking(v) ? 'working directly' : 'not working', mainDoing(v)) +
       [0, 1]
         .map(i => {
           const a = list[i]
-          const y = top + 38 + i * 34
-          if (!a) return text(LEFT, y, i === 0 ? 'No agent in this session' : '–', i === 0 ? DIM : LINE, 11)
+          const y = top + 72 + i * 34
+          if (!a) return text(LEFT, y, i === 0 ? 'No sub agent in this session' : '–', i === 0 ? DIM : LINE, 11)
           const time = a.isDone ? a.ms : Math.max(0, v.now - a.startedAt)
-          const name = [a.type.replace('canon:', ''), a.model ? modelName(a.model) : ''].filter(Boolean).join(' · ')
+          const name = ['sub', a.type.replace('canon:', ''), a.model ? modelName(a.model) : ''].filter(Boolean).join(' · ')
           const doing = a.isDone ? `done · ${a.calls} calls` : `→ ${a.doing || 'starting'}`
 
-          return (
-            icon(a.isDone ? 'ok' : 'activity', LEFT, y, a.isDone ? GREEN : PINK) +
-            text(LEFT + 18, y, cut(name, 34), a.isDone ? DIM : PINK, 12, 'font-weight="700"') +
-            right(y, time === undefined ? '' : seconds(time)) +
-            text(LEFT + 18, y + 15, cut(a.task || 'no description', 28), a.isDone ? DIM : TEXT, 11) +
-            right(y + 15, cut(doing, 24), a.isDone ? DIM : TEXT, 10)
-          )
+          return agentRow(y, !a.isDone, name, time === undefined ? '' : seconds(time), a.task || 'no description', doing)
         })
         .join(''),
   }

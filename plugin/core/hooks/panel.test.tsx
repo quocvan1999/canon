@@ -156,7 +156,7 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const before = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['~34%', 'turn 3', 'guard 2', '1 edited · code ✓ · sec –', 'No agent in this session']) {
+  for (const text of ['~34%', 'turn 3', 'guard 2', '1 edited · code ✓ · sec –', 'No sub agent in this session']) {
     expect(before).toContain(text)
   }
   await $.agent.spawn({ subagentType: 'canon:scout', prompt: 'look', description: 'map the pages', tool_use_id: 't1' })
@@ -164,9 +164,9 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   await $.tool.call({ tool: 'Read', file_path: '/x/list.tsx', tool_use_id: 't2', agentId: 'a1' })
   await ui.unmount()
   const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('scout · Haiku 5.5')
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('sub · scout · Haiku 5.5')
   const shown = JSON.stringify(await after.findAll({ type: 'Svg' }))
-  for (const text of ['map the pages', '→ Read list.tsx', '1 running · 0 done', 'feature']) {
+  for (const text of ['map the pages', '→ Read list.tsx', 'sub: 1 running · 0 done', 'sub · scout', 'main', 'feature']) {
     expect(shown).toContain(text)
   }
   await after.unmount()
@@ -202,4 +202,25 @@ test('the panel fills a missing quota from another session and reads edits back'
   const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('~49%')
   await after.unmount()
+})
+
+test('the panel names a slash command and what the main session is doing', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('clock.now', () => ({ value: 1 }))
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+
+  await $.turn.start({ turnId: 't1', text: '<command-message>canon:review</command-message><command-name>/canon:review</command-name>' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
+  for (const text of ['/canon:review', 'working directly', 'thinking']) {
+    expect(drawn).toContain(text)
+  }
+  await ui.unmount()
 })

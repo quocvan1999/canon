@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.4 — 2026-12-17
+- Panel: the main session has its own row showing what it is doing; sub agents are marked as such.
+- Panel: a slash command shows its name instead of "Waiting for a prompt".
+
 ## 2.3.3 — 2026-12-17
 - Panel: never scrolls; it is exactly the pane's height, with the frame color to the last row.
 
