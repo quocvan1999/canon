@@ -63,7 +63,7 @@ test('the panel reports blocks, lessons and a missing review', async ($, on) => 
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['guard 1', 'check: src/a.ts:1', 'lessons 1', 'review –']) {
+  for (const text of ['guard 1', 'check: src/a.ts:1', 'lessons 1', 'code –']) {
     expect(drawn).toContain(text)
   }
   await ui.unmount()
@@ -156,7 +156,7 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const before = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['~34%', 'turn 3', 'guard 2', '1 edited · review ✓ · security –', 'No agent in this session']) {
+  for (const text of ['~34%', 'turn 3', 'guard 2', '1 edited · code ✓ · sec –', 'No agent in this session']) {
     expect(before).toContain(text)
   }
   await $.agent.spawn({ subagentType: 'canon:scout', prompt: 'look', description: 'map the pages', tool_use_id: 't1' })
@@ -164,7 +164,7 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   await $.tool.call({ tool: 'Read', file_path: '/x/list.tsx', tool_use_id: 't2', agentId: 'a1' })
   await ui.unmount()
   const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('◆ scout · Haiku 5.5')
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('scout · Haiku 5.5')
   const shown = JSON.stringify(await after.findAll({ type: 'Svg' }))
   for (const text of ['map the pages', '→ Read list.tsx', '1 running · 0 done', 'feature']) {
     expect(shown).toContain(text)

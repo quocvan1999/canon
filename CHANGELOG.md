@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.2 — 2026-12-17
+- Panel: line icons, a two-column session block and a separate guard, checks and lessons block.
+- Panel: the frame fills the pane better, with square outer corners.
+- Panel: the cow fades over when its state changes.
+
 ## 2.3.1 — 2026-12-17
 - Panel: a missing or old quota fills in when another session has a newer reading.
 - Panel: edited files, reviews and canon skills are read back from a resumed session.
