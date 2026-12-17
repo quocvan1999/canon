@@ -1,7 +1,7 @@
 {
   "name": "canon",
   "displayName": "canon",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Core rules, safety guard, review agents and stack standards: copy the standard, write the minimum code.",
   "author": {
     "name": "Quốc Văn"
@@ -25,5 +25,6 @@
     "./core/agents/security-reviewer.md",
     "./core/agents/qa-tester.md"
   ],
-  "hooks": "./core/hooks/hooks.json"
+  "hooks": "./core/hooks/hooks.json",
+  "types": "./core/types/index.d.ts"
 }

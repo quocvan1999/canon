@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
-description: Read-only security review of a diff or paths - authz, injection, secrets in code, OWASP issues. Use when asked for a security review.
-model: inherit
+description: Read-only security review of a diff or paths - authz, injection, secrets in code, OWASP issues. Use for risky changes or when asked for a security review.
+model: sonnet
 disallowedTools: Write, Edit, NotebookEdit
 ---
 

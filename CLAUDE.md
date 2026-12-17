@@ -8,9 +8,10 @@ Rules for every change: public-safe (no company, customer, project, repo, module
 ```
 plugin/.claude-plugin/plugin.json   manifest: version, skills dirs, agent files, hooks file (add every new dir/file here)
 plugin/core/rules/core.md           always-on core (compact); core-detail.md = the rest; lanes.md = delegation (main session only)
-plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, lesson
+plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, lesson, panel.tsx + cards.ts + cow.ts (/canon:panel)
+plugin/core/types/                  state contract of the panel
 plugin/core/agents/                 builder, code-reviewer, security-reviewer, qa-tester (listed one by one in plugin.json)
-plugin/core/skills/                 feature, review, onboard (dispatch to the pack), kit (+ kit.py), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit
+plugin/core/skills/                 feature, review, onboard (dispatch to the pack), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit
 plugin/packs/<stack>/               pack.json (detection); rules.md (+ rules-detail.md), feature.md, review.md, onboard.md, kit-format.md
 plugin/packs/<stack>/templates/standard-module/CURRENT         names the current version
 plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, registration/, src/ (the sample)
@@ -59,6 +60,7 @@ Numbers from real sessions, not instructions. Under 10 sessions: say so and chan
 
 ## Checks and release
 - `python3 tools/check.py`: JSON parse, manifest paths, version match, size limits, secret patterns, Vietnamese only in the developer guide, the design proposal and the user guide, and forbidden names from a local denylist file (`~/.canon-denylist`, one word per line, kept outside this repo).
+- `claude plugin test plugin` (the panel).
 - `claude plugin validate --strict plugin` and `claude plugin validate --strict .` when `claude` is installed.
 - `docs/index.html` is generated: edit `tools/build-docs.py`, a skill/agent description or `CHANGELOG.md`, then run `python3 tools/build-docs.py`. Never hand-edit it.
 - Release with `/release`: it bumps both versions, writes the CHANGELOG entry, rebuilds the docs, runs the checks and prints the git commands for the maintainer.

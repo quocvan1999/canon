@@ -1,0 +1,55 @@
+{
+  "canon": "2.1.2",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "crud",
+      "usd": 0.2761,
+      "turns": 18,
+      "seconds": 28,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4092,
+          "cacheReadInputTokens": 311837,
+          "cacheCreationInputTokens": 50995
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.1406,
+      "turns": 11,
+      "seconds": 16,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 14,
+          "outputTokens": 1743,
+          "cacheReadInputTokens": 275782,
+          "cacheCreationInputTokens": 23888
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "missing": [],
+        "pass": true
+      }
+    }
+  ]
+}

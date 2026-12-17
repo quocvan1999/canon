@@ -1,0 +1,91 @@
+{
+  "runs": [
+    {
+      "model": "sonnet",
+      "usd": 0.3069,
+      "seconds": 28,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "found": [
+        "xss",
+        "query-key",
+        "invalidate",
+        "update-url",
+        "permission",
+        "edit-rule",
+        "close-early",
+        "negative"
+      ],
+      "total": 9,
+      "missed": [
+        "filter"
+      ]
+    },
+    {
+      "model": "sonnet",
+      "usd": 0.2443,
+      "seconds": 31,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "found": [
+        "xss",
+        "query-key",
+        "update-url",
+        "permission",
+        "filter",
+        "edit-rule",
+        "close-early",
+        "negative"
+      ],
+      "total": 9,
+      "missed": [
+        "invalidate"
+      ]
+    },
+    {
+      "model": "opus",
+      "usd": 0.4614,
+      "seconds": 50,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "found": [
+        "xss",
+        "query-key",
+        "invalidate",
+        "update-url",
+        "permission",
+        "filter",
+        "edit-rule",
+        "close-early",
+        "negative"
+      ],
+      "total": 9,
+      "missed": []
+    },
+    {
+      "model": "opus",
+      "usd": 0.3225,
+      "seconds": 42,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "found": [
+        "xss",
+        "query-key",
+        "invalidate",
+        "update-url",
+        "permission",
+        "filter",
+        "edit-rule",
+        "close-early",
+        "negative"
+      ],
+      "total": 9,
+      "missed": []
+    }
+  ],
+  "note": "Read by hand: both sonnet misses were reported (non-English wording escaped the keyword grader), so sonnet is 9/9 in both runs."
+}

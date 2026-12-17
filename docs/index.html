@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.1.2.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.2.0.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện chỉ dự án <strong>React</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.1.2 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.2.0 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -65,6 +65,7 @@ claude plugin install canon@canon</code></pre>
 <h2 id="improve">3. Xem hiệu quả và góp ý</h2>
 <p class="note">Mục tiêu: biết canon có giúp không, và gửi lại để nó tốt lên.</p>
 <table>
+<tr><td><strong>Theo dõi trực tiếp</strong></td><td><code>/canon:panel open</code> / <code>close</code><br>Bảng tự mở mỗi phiên, cạnh khung chat: tool đang chạy, thời gian, % context, chi phí, lý do guard và check chặn, lesson, trạng thái review, cảnh báo lệch lane.</td></tr>
 <tr><td><strong>Xem hiệu quả</strong> (mỗi tuần)</td><td><code>/canon:usage --days 7</code><br>Có nhận xét, chi phí và một khối <code>canon usage report</code>. Dưới 10 phiên thì chưa đủ để đánh giá.</td></tr>
 <tr><td><strong>Nâng cấp plugin</strong></td><td>Dán khối báo cáo đó cho người giữ canon. Khối chỉ có số, tên model và tên agent.</td></tr>
 <tr><td><strong>Claude làm sai</strong></td><td>Sửa cho đúng rồi gõ <code>/canon:feedback mô tả điều đã sai</code><br>Nội dung được làm sạch; bạn đồng ý thì mới gửi thành GitHub Issue công khai.</td></tr>
@@ -82,6 +83,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td><code>/canon:debug-systematically</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả</td></tr>
 <tr><td><code>/canon:safe-git-commit</code> <span class="badge"><strong>phải gõ</strong></span></td><td>stage và commit chỉ các file của việc đang làm, thông điệp gọn</td></tr>
 <tr><td><code>/canon:feedback</code> <span class="badge"><strong>phải gõ</strong></span></td><td>tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue</td></tr>
+<tr><td><code>/canon:panel</code> <span class="badge"><strong>phải gõ</strong></span></td><td>mở hoặc đóng bảng theo dõi trực tiếp (tự mở mỗi phiên)</td></tr>
 <tr><td><code>/canon:usage</code> <span class="badge"><strong>phải gõ</strong></span></td><td>xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)</td></tr>
 <tr><td><code>/canon:guide</code> <span class="badge"><strong>phải gõ</strong></span></td><td>tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này</td></tr>
 <tr><td><strong>Subagent</strong></td><td></td></tr>
@@ -119,6 +121,12 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.2.0 — 2026-12-17</h3>
+<ul>
+<li>New /canon:panel: a live panel for canon in the session.</li>
+<li>Code review runs on Haiku and is now required after a risky change; it opens every changed file and checks each requirement.</li>
+<li>All agents have a fixed model; the builder reports real command output.</li>
+</ul>
 <h3>2.1.2 — 2026-12-17</h3>
 <ul>
 <li>web: table layout must match the standard sample; compare the table files before reporting done</li>

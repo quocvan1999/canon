@@ -1,0 +1,192 @@
+{
+  "canon": "2.1.2",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "small",
+      "usd": 0.1268,
+      "turns": 7,
+      "seconds": 16,
+      "denied": 1,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 14,
+          "outputTokens": 1355,
+          "cacheReadInputTokens": 272207,
+          "cacheCreationInputTokens": 21503
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "small",
+      "usd": 0.1274,
+      "turns": 10,
+      "seconds": 16,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 1537,
+          "cacheReadInputTokens": 317966,
+          "cacheCreationInputTokens": 20042
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 2,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "fields",
+      "usd": 0.2965,
+      "turns": 26,
+      "seconds": 54,
+      "denied": 5,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 20,
+          "outputTokens": 8824,
+          "cacheReadInputTokens": 456839,
+          "cacheCreationInputTokens": 40639
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 6,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "fields",
+      "usd": 0.2451,
+      "turns": 22,
+      "seconds": 43,
+      "denied": 3,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 6843,
+          "cacheReadInputTokens": 347075,
+          "cacheCreationInputTokens": 35485
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 6,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.1701,
+      "turns": 13,
+      "seconds": 25,
+      "denied": 1,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 12,
+          "outputTokens": 3538,
+          "cacheReadInputTokens": 242734,
+          "cacheCreationInputTokens": 27609
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "crud",
+      "usd": 0.2134,
+      "turns": 22,
+      "seconds": 33,
+      "denied": 4,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4744,
+          "cacheReadInputTokens": 365734,
+          "cacheCreationInputTokens": 32337
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 25,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 706,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "rule",
+      "usd": 0.2183,
+      "turns": 17,
+      "seconds": 34,
+      "denied": 3,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 5125,
+          "cacheReadInputTokens": 346472,
+          "cacheCreationInputTokens": 33105
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 4,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "rule",
+      "usd": 0.1677,
+      "turns": 18,
+      "seconds": 27,
+      "denied": 3,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 14,
+          "outputTokens": 3894,
+          "cacheReadInputTokens": 284075,
+          "cacheCreationInputTokens": 25070
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 3,
+        "missing": [],
+        "pass": true
+      }
+    }
+  ]
+}

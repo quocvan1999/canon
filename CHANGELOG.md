@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 — 2026-12-17
+- New /canon:panel: a live panel for canon in the session.
+- Code review runs on Haiku and is now required after a risky change; it opens every changed file and checks each requirement.
+- All agents have a fixed model; the builder reports real command output.
+
 ## 2.1.2 — 2026-12-17
 - web: table layout must match the standard sample; compare the table files before reporting done
 

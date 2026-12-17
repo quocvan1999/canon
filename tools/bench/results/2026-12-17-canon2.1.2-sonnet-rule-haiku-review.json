@@ -1,0 +1,50 @@
+{
+  "canon": "2.1.2",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "rule",
+      "usd": 0.1516,
+      "turns": 17,
+      "seconds": 23,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 12,
+          "outputTokens": 3181,
+          "cacheReadInputTokens": 235922,
+          "cacheCreationInputTokens": 24050
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 3,
+        "missing": [],
+        "pass": true
+      }
+    },
+    {
+      "task": "rule",
+      "usd": 0.1805,
+      "turns": 20,
+      "seconds": 29,
+      "denied": 4,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 4027,
+          "cacheReadInputTokens": 326159,
+          "cacheCreationInputTokens": 26908
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 3,
+        "missing": [],
+        "pass": true
+      }
+    }
+  ]
+}

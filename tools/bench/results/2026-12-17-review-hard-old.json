@@ -1,0 +1,84 @@
+{
+  "runs": [
+    {
+      "model": "sonnet",
+      "usd": 0.1879,
+      "seconds": 27,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "found": [
+        "boundary",
+        "rule-or",
+        "today",
+        "toggle-value",
+        "pagination",
+        "reset-field",
+        "cache-find",
+        "zero-discount"
+      ],
+      "total": 8,
+      "missed": []
+    },
+    {
+      "model": "sonnet",
+      "usd": 0.2295,
+      "seconds": 33,
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "found": [
+        "boundary",
+        "rule-or",
+        "today",
+        "toggle-value",
+        "pagination",
+        "reset-field",
+        "cache-find",
+        "zero-discount"
+      ],
+      "total": 8,
+      "missed": []
+    },
+    {
+      "model": "haiku",
+      "usd": 0.0193,
+      "seconds": 49,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "found": [
+        "boundary",
+        "rule-or",
+        "today",
+        "toggle-value",
+        "pagination",
+        "reset-field",
+        "cache-find",
+        "zero-discount"
+      ],
+      "total": 8,
+      "missed": []
+    },
+    {
+      "model": "haiku",
+      "usd": 0.0132,
+      "seconds": 49,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "found": [
+        "boundary",
+        "rule-or",
+        "today",
+        "toggle-value",
+        "pagination",
+        "reset-field",
+        "cache-find",
+        "zero-discount"
+      ],
+      "total": 8,
+      "missed": []
+    }
+  ]
+}

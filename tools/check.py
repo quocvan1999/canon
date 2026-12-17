@@ -26,7 +26,8 @@ BINARY_EXT = {".png", ".jpg", ".gif", ".ico", ".tgz", ".zip"}
 
 def files():
     for cur, dirs, names in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        # the engine writes .claude-plugin/types/ when it loads the panel module (git-ignored)
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not (d == "types" and cur.endswith(".claude-plugin"))]
         for n in names:
             if os.path.splitext(n)[1].lower() not in BINARY_EXT:
                 yield os.path.join(cur, n)

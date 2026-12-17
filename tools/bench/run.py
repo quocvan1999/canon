@@ -158,7 +158,9 @@ def run_task(task, path, args):
     cmd = ["claude", "-p", task["prompt"], "--output-format", "json", "--model", args.model,
            "--permission-mode", "acceptEdits",
            "--max-budget-usd", str(args.budget), "--allowedTools", ",".join(ALLOWED)]
-    if not args.no_plugin:
+    if args.no_plugin:  # an installed canon must not leak into the baseline
+        cmd += ["--settings", json.dumps({"enabledPlugins": {"canon@canon": False}})]
+    else:
         plugin = os.path.join(os.path.dirname(path), "plugin")
         shutil.rmtree(plugin, ignore_errors=True)
         shutil.copytree(args.plugin, plugin)

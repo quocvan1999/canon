@@ -76,6 +76,7 @@ SKILL_VI = {
     "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
     "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
     "feedback": "tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue",
+    "panel": "mở hoặc đóng bảng theo dõi trực tiếp (tự mở mỗi phiên)",
     "usage": "xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)",
     "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",
 }
@@ -184,6 +185,7 @@ claude plugin install canon@canon</code></pre>
 <h2 id="improve">3. Xem hiệu quả và góp ý</h2>
 <p class="note">Mục tiêu: biết canon có giúp không, và gửi lại để nó tốt lên.</p>
 <table>
+<tr><td><strong>Theo dõi trực tiếp</strong></td><td><code>/canon:panel open</code> / <code>close</code><br>Bảng tự mở mỗi phiên, cạnh khung chat: tool đang chạy, thời gian, % context, chi phí, lý do guard và check chặn, lesson, trạng thái review, cảnh báo lệch lane.</td></tr>
 <tr><td><strong>Xem hiệu quả</strong> (mỗi tuần)</td><td><code>/canon:usage --days 7</code><br>Có nhận xét, chi phí và một khối <code>canon usage report</code>. Dưới 10 phiên thì chưa đủ để đánh giá.</td></tr>
 <tr><td><strong>Nâng cấp plugin</strong></td><td>Dán khối báo cáo đó cho người giữ canon. Khối chỉ có số, tên model và tên agent.</td></tr>
 <tr><td><strong>Claude làm sai</strong></td><td>Sửa cho đúng rồi gõ <code>/canon:feedback mô tả điều đã sai</code><br>Nội dung được làm sạch; bạn đồng ý thì mới gửi thành GitHub Issue công khai.</td></tr>
