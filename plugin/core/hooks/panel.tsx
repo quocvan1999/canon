@@ -95,6 +95,34 @@ async function save($: EngineInterface) {
   await attempt(() => $.store.set('sessions', Object.fromEntries([...others, [id, kept]])))
 }
 
+/** What a session last saw of the quota, without the windows that have reset since. */
+async function savedLimits($: EngineInterface, now: number) {
+  const seen = (await attempt(() => $.store.get('limits'))) as PanelView['limits'] | undefined
+
+  return (seen ?? []).filter(l => l.resetsAt !== undefined && Date.parse(l.resetsAt) > now)
+}
+
+/** Edits, reviews and canon skills as the transcript shows them, for a session nothing was saved for. */
+function doneIn(uses: readonly { tool: string; input: object }[]): Kept {
+  let edited: string[] = []
+  let codeReviewed = false
+  let securityReviewed = false
+  let skills: string[] = []
+  for (const u of uses) {
+    const input = u.input as { file_path?: string; subagent_type?: string; skill?: string }
+    if (WRITERS.includes(u.tool) && input.file_path) {
+      edited = [...new Set([...edited, input.file_path])]
+      codeReviewed = securityReviewed = false
+    }
+    codeReviewed ||= input.subagent_type === 'canon:code-reviewer'
+    securityReviewed ||= input.subagent_type === 'canon:security-reviewer'
+    const skill = u.tool === 'Skill' && input.skill?.startsWith('canon:') ? input.skill.slice(6) : ''
+    if (skill && skill !== 'panel') skills = [...skills.filter(s => s !== skill), skill]
+  }
+
+  return { edited, codeReviewed, securityReviewed, skills }
+}
+
 /** A resumed session keeps its transcript, not the panel's state: read the turns and calls back. */
 async function restore($: EngineInterface) {
   const before = await read($, view)
@@ -108,6 +136,10 @@ async function restore($: EngineInterface) {
     .filter(m => m.role === 'user' && !m.toolResults?.length)
     .map(m => promptOf(m.text))
     .filter(line => line !== '')
+  if (!kept) {
+    const done = doneIn(rows.flatMap(m => m.toolUses))
+    await update($, view, v => (v.calls.length > 0 ? v : { ...v, ...done }))
+  }
   // Durations are not stored: -1 marks a finished call without one.
   const calls = rows
     .flatMap(m => m.toolUses)
@@ -129,10 +161,7 @@ async function loadBasics($: EngineInterface) {
   const usage = await attempt(() => $.session.usage())
   const now = (await attempt(() => $.clock.now())) ?? 0
   // Quota is only reported after a reply: until then, what the last session saw and has not reset.
-  const seen = (await attempt(() => $.store.get('limits'))) as PanelView['limits'] | undefined
-  const limits = usage?.rateLimits.length
-    ? limitsOf(usage.rateLimits)
-    : (seen ?? []).filter(l => l.resetsAt !== undefined && Date.parse(l.resetsAt) > now)
+  const limits = usage?.rateLimits.length ? limitsOf(usage.rateLimits) : await savedLimits($, now)
   await update($, view, v => ({
     ...v,
     folder: root?.split('/').pop(),
@@ -153,8 +182,16 @@ export const register: Register = on => {
     await $.ui.open({ id: PANE, title: 'canon' })
     await loadBasics($)
     // Ticks while a turn runs and a minute after; then the cow rests and nothing redraws.
+    let ticks = 0
     $.clock.every(1000, async () => {
       const v = await read($, view)
+      // No reply here yet: another session may have saved a reading meanwhile.
+      if ((v.limits.length === 0 || v.isStale) && ++ticks % 10 === 0) {
+        const limits = await savedLimits($, await $.clock.now())
+        if (limits.length > 0 && JSON.stringify(limits) !== JSON.stringify(v.limits)) {
+          await update($, view, old => ({ ...old, limits, isStale: true }))
+        }
+      }
       const isResting = v.turnStartedAt === 0 || (v.doneAt !== undefined && v.now - v.doneAt >= DONE_FOR)
       // A background agent can outlast its turn.
       if (isResting && v.agents.every(a => a.isDone)) return

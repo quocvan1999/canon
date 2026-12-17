@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 — 2026-12-17
+- Panel: a missing or old quota fills in when another session has a newer reading.
+- Panel: edited files, reviews and canon skills are read back from a resumed session.
+
 ## 2.3.0 — 2026-12-17
 - /canon:panel redesigned: opens with every session and fits the pane, with a dairy cow that shows the working state.
 - The panel follows each agent (model, task, current call, time) and the running tool call.

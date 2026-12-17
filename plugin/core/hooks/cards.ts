@@ -146,7 +146,7 @@ function usageSection(v: PanelView): Section {
     const limit = v.limits.find(l => l.kind === kind)
 
     return {
-      name: WINDOWS[kind]!, percent: limit?.percent, note: resetOf(limit?.resetsAt, v.now),
+      name: WINDOWS[kind]!, percent: limit?.percent, note: limit ? resetOf(limit.resetsAt, v.now) : 'after a reply',
       // `~` is what an earlier session last saw.
       mark: v.isStale ? '~' : '',
     }

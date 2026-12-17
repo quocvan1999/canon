@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, test, mock } from 'claude-code/testing'
 
 const PANE = {
   plugin: 'canon',
@@ -169,5 +169,37 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   for (const text of ['map the pages', '→ Read list.tsx', '1 running · 0 done', 'feature']) {
     expect(shown).toContain(text)
   }
+  await after.unmount()
+})
+
+test('the panel fills a missing quota from another session and reads edits back', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  const clock = mock.clock(on)
+  let saved: unknown
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.id', () => ({ value: 's1' }))
+  on('store.get', (_, e) => ({ value: e.key === 'limits' ? saved : undefined }))
+  on('session.messages', () => ({
+    value: [{ role: 'assistant', text: '', toolUses: [{ tool_use_id: 't1', tool: 'Edit', input: { file_path: '/a.ts' } }] }],
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const before = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const empty = JSON.stringify(await before.findAll({ type: 'Svg' }))
+  expect(empty).toContain('after a reply')
+  expect(empty).toContain('1 edited')
+  await before.unmount()
+  saved = [{ kind: 'five_hour', percent: 49, resetsAt: '2030-01-01T15:00:00Z' }]
+  await clock.advance(10_000)
+  const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('~49%')
   await after.unmount()
 })
