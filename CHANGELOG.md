@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 — 2026-12-17
+- /canon:panel redesigned: opens with every session and fits the pane, with a dairy cow that shows the working state.
+- The panel follows each agent (model, task, current call, time) and the running tool call.
+- It shows 5h and 7d quota, context use, and the rules, skills and reviews canon applied in the session.
+- Turn and canon counters survive a restart; a quota read in an earlier session is marked with ~.
+
 ## 2.2.0 — 2026-12-17
 - New /canon:panel: a live panel for canon in the session.
 - Code review runs on Haiku and is now required after a risky change; it opens every changed file and checks each requirement.

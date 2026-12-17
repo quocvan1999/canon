@@ -53,7 +53,7 @@ test('the panel reports blocks, lessons and a missing review', async ($, on) => 
   })
   on('clock.now', () => ({ value: 0 }))
   on('tool.call', () => ({ result: {} }))
-  on('classic.PreToolUse', () => ({ deny: 'canon guard: a file may hold secrets.' }))
+  on('classic.PreToolUse', (_, e) => (e.tool === 'Read' ? { deny: 'canon guard: a file may hold secrets.' } : {}))
   on('classic.Stop', () => ({ block: 'canon check found 1 problem(s).\nsrc/a.ts:1: no console' }))
 
   await $.tool.call({ tool: 'Edit', file_path: '/a.ts', old_string: 'a', new_string: 'b' })
@@ -63,8 +63,111 @@ test('the panel reports blocks, lessons and a missing review', async ($, on) => 
 
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['guard: a file may', 'check: src/a.ts:1', 'lesson: ask first', 'code review not run']) {
+  for (const text of ['guard 1', 'check: src/a.ts:1', 'lessons 1', 'review –']) {
     expect(drawn).toContain(text)
   }
   await ui.unmount()
+})
+
+test('the panel shows the quota and a cow that matches it', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+
+  await $.session.measure({
+    context: { percent: 34, tokens: 68_000, window: 200_000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 95, resetsAt: '2030-01-01T15:00:00Z' }],
+    changed: ['rateLimits'],
+  })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
+  for (const text of ['5h quota', '95%', 'resets', 'context', 'quota low']) {
+    expect(drawn).toContain(text)
+  }
+  await ui.unmount()
+})
+
+test('the panel reads a resumed session back and keeps the saved quota', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.every', () => ({ value: { cancel: () => {} } }))
+  on('store.get', () => ({ value: [{ kind: 'five_hour', percent: 34, resetsAt: '2030-01-01T15:00:00Z' }] }))
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  on('session.messages', () => ({
+    value: [
+      { role: 'user', text: 'add the products page', toolUses: [] },
+      {
+        role: 'assistant', text: '',
+        toolUses: [{ tool_use_id: 't1', tool: 'Read', input: { file_path: '/a/list.ts' } }],
+      },
+    ],
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.session.measure({ context: { window: 200_000 }, rateLimits: [], changed: ['context'] })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
+  for (const text of ['turn 1', 'add the products page', 'Read list.ts', '34%']) {
+    expect(drawn).toContain(text)
+  }
+  await ui.unmount()
+})
+
+test('the panel marks an old quota, keeps counters over a restart and shows a running agent', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.every', () => ({ value: { cancel: () => {} } }))
+  on('session.id', () => ({ value: 's1' }))
+  on('session.messages', () => ({ value: [] }))
+  on('store.get', (_, e) => ({
+    value: e.key === 'limits'
+      ? [{ kind: 'five_hour', percent: 34, resetsAt: '2030-01-01T15:00:00Z' }]
+      : { s1: { turn: 3, guard: 2, edited: ['/a.ts'], codeReviewed: true } },
+  }))
+  on('agent.spawn', () => ({ agentId: 'a1', model: 'claude-haiku-5-5' }))
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('tool.call', () => ({ result: 'ok' }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const before = JSON.stringify(await ui.findAll({ type: 'Svg' }))
+  for (const text of ['~34%', 'turn 3', 'guard 2', '1 edited · review ✓ · security –', 'No agent in this session']) {
+    expect(before).toContain(text)
+  }
+  await $.agent.spawn({ subagentType: 'canon:scout', prompt: 'look', description: 'map the pages', tool_use_id: 't1' })
+  await $.skill.prompt({ skill: 'canon:feature', text: 'x', frontmatter: {} })
+  await $.tool.call({ tool: 'Read', file_path: '/x/list.tsx', tool_use_id: 't2', agentId: 'a1' })
+  await ui.unmount()
+  const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('◆ scout · Haiku 5.5')
+  const shown = JSON.stringify(await after.findAll({ type: 'Svg' }))
+  for (const text of ['map the pages', '→ Read list.tsx', '1 running · 0 done', 'feature']) {
+    expect(shown).toContain(text)
+  }
+  await after.unmount()
 })

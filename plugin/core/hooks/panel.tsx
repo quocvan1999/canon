@@ -1,20 +1,22 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { PanelView } from '../types'
-import { BACKDROP, cards } from './cards'
+import { cards, DONE_FOR } from './cards'
 
 const PANE = 'canon-panel'
 const EMPTY: PanelView = {
-  head: '', turn: 0, model: '', guard: 0, checks: 0, lessons: 0, lastGuard: '', lastCheck: '',
+  head: '', applied: [], skills: [], turn: 0, model: '', guard: 0, checks: 0, lessons: 0, lastGuard: '', lastCheck: '',
   lastLesson: '', big: 0, explore: 0, edited: [], codeReviewed: false, securityReviewed: false,
   warns: {}, calls: [], agents: [], prompt: '', turnStartedAt: 0, now: 0, counts: {}, limits: [],
 }
 // Change the tag when PanelView changes: it declines what an earlier version stored.
-const view = atom({ plugin: 'canon', key: 'panel' } as const, EMPTY, { shape: 'panel-4' })
+const view = atom({ plugin: 'canon', key: 'panel' } as const, EMPTY, { shape: 'panel-8' })
 
 // The same limits as skills/usage/effect.py, so the panel and /canon:usage agree.
 const BIG = 20_000
+// Tools that stop and wait for the person.
+const ASKS = ['AskUserQuestion', 'ExitPlanMode']
 const SCOUT_PROMPT = 100_000
 const READERS = ['Read', 'Grep', 'Glob', 'Bash']
 const BUILTIN = ['Explore', 'general-purpose']
@@ -43,18 +45,119 @@ function promptOf(text: string): string {
 }
 
 const kindOf = (tool: string) => (tool.startsWith('mcp__') ? 'MCP' : tool)
+const limitsOf = (list: readonly { kind: string; percentUsed: number; resetsAt?: string }[]) =>
+  list.map(l => ({ kind: l.kind, percent: l.percentUsed, resetsAt: l.resetsAt }))
 const clip = (text: string) =>(text.split('\n')[0] ?? '').slice(0, 120)
 const isAgentOf = (v: PanelView, id: string | undefined, type: string) =>
   v.agents.some(a => a.id === id && a.type === type)
 
+/** `## canon web rules` and the like: how session-start titles what it put in the context. */
+function appliedOf(context: string): string[] {
+  const titles = context.matchAll(/^(?:## canon (.+)|- ((?:core|[a-z]+) (?:rules|lanes)|kit [^:]+|lessons[^:]*): .+)$/gm)
+  const names = [...titles].map(m => {
+    const title = m[1] ?? m[2]!
+    const name = title.startsWith('kit ') ? 'kit' : title.startsWith('lessons') ? 'lessons'
+      : title === 'working lanes' ? 'lanes' : title.replace(' rules', '')
+
+    // Too big to inline: the model was told to read it.
+    return m[1] ? name : `${name} (to read)`
+  })
+
+  return [...new Set(names)]
+}
+
+/** A value the host may not have: the panel shows a dash for it. */
+async function attempt<T>(ask: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await ask()
+  } catch {
+    return undefined
+  }
+}
+
+/** What the transcript cannot give back after a restart, kept per session. */
+const KEPT = [
+  'turn', 'guard', 'checks', 'lessons', 'lastGuard', 'lastCheck', 'lastLesson',
+  'edited', 'codeReviewed', 'securityReviewed', 'skills',
+] as const
+type Kept = Partial<Pick<PanelView, (typeof KEPT)[number]>>
+
+async function savedSessions($: EngineInterface) {
+  return ((await attempt(() => $.store.get('sessions'))) ?? {}) as Record<string, Kept>
+}
+
+async function save($: EngineInterface) {
+  const id = await attempt(() => $.session.id())
+  if (!id) return
+  const v = await read($, view)
+  const kept = Object.fromEntries(KEPT.map(key => [key, v[key]])) as Kept
+  const others = Object.entries(await savedSessions($)).filter(([key]) => key !== id).slice(-9)
+  await attempt(() => $.store.set('sessions', Object.fromEntries([...others, [id, kept]])))
+}
+
+/** A resumed session keeps its transcript, not the panel's state: read the turns and calls back. */
+async function restore($: EngineInterface) {
+  const before = await read($, view)
+  if (before.turn > 0 || before.calls.length > 0) return
+  const id = await attempt(() => $.session.id())
+  const kept = id ? (await savedSessions($))[id] : undefined
+  if (kept) await update($, view, v => ({ ...v, ...kept }))
+  const rows = await attempt(() => $.session.messages())
+  if (!rows || 'deny' in rows) return
+  const asked = rows
+    .filter(m => m.role === 'user' && !m.toolResults?.length)
+    .map(m => promptOf(m.text))
+    .filter(line => line !== '')
+  // Durations are not stored: -1 marks a finished call without one.
+  const calls = rows
+    .flatMap(m => m.toolUses)
+    .map(u => ({ id: u.tool_use_id, tool: u.tool, label: labelOf({ ...u.input, tool: u.tool }), startedAt: 0, ms: -1 }))
+  const counts: Record<string, number> = {}
+  for (const c of calls) counts[kindOf(c.tool)] = (counts[kindOf(c.tool)] ?? 0) + 1
+  await update($, view, v =>
+    v.calls.length > 0
+      ? v
+      : { ...v, turn: kept?.turn ?? asked.length, prompt: asked.at(-1) ?? '', calls: calls.slice(-100), counts },
+  )
+}
+
+/** What is already known before the first prompt: project, model, context and quota. */
+async function loadBasics($: EngineInterface) {
+  const root = await attempt(() => $.session.root())
+  const git = await attempt(() => $.process.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD']))
+  const model = await attempt(() => $.session.model())
+  const usage = await attempt(() => $.session.usage())
+  const now = (await attempt(() => $.clock.now())) ?? 0
+  // Quota is only reported after a reply: until then, what the last session saw and has not reset.
+  const seen = (await attempt(() => $.store.get('limits'))) as PanelView['limits'] | undefined
+  const limits = usage?.rateLimits.length
+    ? limitsOf(usage.rateLimits)
+    : (seen ?? []).filter(l => l.resetsAt !== undefined && Date.parse(l.resetsAt) > now)
+  await update($, view, v => ({
+    ...v,
+    folder: root?.split('/').pop(),
+    branch: git?.exitCode === 0 ? git.stdout.trim() : undefined,
+    model: v.model || (model ?? ''),
+    percent: usage?.context.percent ?? v.percent,
+    tokens: usage?.context.tokens ?? v.tokens,
+    limits,
+    isStale: !usage?.rateLimits.length,
+    now,
+  }))
+  await restore($)
+}
+
 export const register: Register = on => {
   // Opens with every session; /canon:panel close takes it away until the next one.
   on('session.start', async ($, e, next) => {
-    await $.ui.open({ id: PANE, title: 'canon', backgroundColor: BACKDROP })
-    // Ticks the elapsed time while a turn runs; an idle session redraws nothing.
+    await $.ui.open({ id: PANE, title: 'canon' })
+    await loadBasics($)
+    // Ticks while a turn runs and a minute after; then the cow rests and nothing redraws.
     $.clock.every(1000, async () => {
       const v = await read($, view)
-      if (v.turnStartedAt === 0 || v.turnMs !== undefined) return
+      const isResting = v.turnStartedAt === 0 || (v.doneAt !== undefined && v.now - v.doneAt >= DONE_FOR)
+      // A background agent can outlast its turn.
+      if (isResting && v.agents.every(a => a.isDone)) return
       const now = await $.clock.now()
       await update($, view, old => ({ ...old, now }))
     })
@@ -69,7 +172,8 @@ export const register: Register = on => {
 
       return { text: 'canon panel closed.' }
     }
-    const { isPlaced } = await $.ui.open({ id: PANE, title: 'canon', backgroundColor: BACKDROP })
+    await loadBasics($)
+    const { isPlaced } = await $.ui.open({ id: PANE, title: 'canon' })
 
     return { text: isPlaced ? 'canon panel opened.' : 'This surface cannot draw the panel.' }
   })
@@ -79,7 +183,9 @@ export const register: Register = on => {
     if (e.source === 'clear') await update($, view, () => EMPTY)
     const ran = await next(e)
     const head = ran.additionalContext?.join('\n').match(/^canon \S+ \| stacks: .*$/m)?.[0]
-    if (head) await update($, view, v => ({ ...v, head }))
+    const applied = appliedOf(ran.additionalContext?.join('\n') ?? '')
+    if (head) await update($, view, v => ({ ...v, head, applied }))
+    if (e.source === 'clear') await loadBasics($)
 
     return ran
   })
@@ -90,7 +196,18 @@ export const register: Register = on => {
       const prompt = promptOf(e.text)
       await update($, view, v => ({
         ...v, turn: v.turn + 1, prompt, turnStartedAt: now, now, turnMs: undefined,
+        doneAt: undefined, isAsking: false,
       }))
+    }
+
+    return next(e)
+  })
+
+  // Every way a skill runs: typed, called by the model, or preloaded.
+  on('skill.prompt', async ($, e, next) => {
+    const name = e.skill.startsWith('canon:') ? e.skill.slice(6) : ''
+    if (name && name !== 'panel') {
+      await update($, view, v => ({ ...v, skills: [...v.skills.filter(s => s !== name), name] }))
     }
 
     return next(e)
@@ -100,6 +217,12 @@ export const register: Register = on => {
     if (!e.agentId) {
       const leader = /opus|fable/.test(e.model) ? 'Leader is Opus or Fable: Sonnet costs less' : undefined
       await update($, view, v => ({ ...v, model: e.model, warns: { ...v.warns, leader } }))
+    }
+    // The id the request really goes to: a spawn may have answered with an alias.
+    if (e.agentId) {
+      await update($, view, v => ({
+        ...v, agents: v.agents.map(a => (a.id === e.agentId ? { ...a, model: e.model } : a)),
+      }))
     }
     const ran = yield* next(e)
     const used = ran.usage
@@ -117,8 +240,13 @@ export const register: Register = on => {
 
   on('session.measure', async ($, e, next) => {
     const { percent, tokens } = e.context
-    const limits = e.rateLimits.map(l => ({ kind: l.kind, percent: l.percentUsed }))
-    await update($, view, v => ({ ...v, percent, tokens, limits, usd: e.cost?.usd }))
+    const limits = limitsOf(e.rateLimits)
+    if (limits.length > 0) await attempt(() => $.store.set('limits', limits))
+    // A measurement before the first reply has no quota: keep what is already shown.
+    await update($, view, v => ({
+      ...v, percent, tokens, limits: limits.length > 0 ? limits : v.limits,
+      isStale: limits.length > 0 ? false : v.isStale,
+    }))
 
     return next(e)
   })
@@ -126,14 +254,16 @@ export const register: Register = on => {
   on('tool.call', async ($, e, next) => {
     const startedAt = await $.clock.now()
     const call = {
-      id: e.tool_use_id, tool: e.tool, label: labelOf(e), startedAt, isAgent: Boolean(e.agentId),
+      id: e.tool_use_id, tool: e.tool, label: labelOf(e), startedAt, isAgent: Boolean(e.agentId), agentId: e.agentId,
     }
     const kind = kindOf(e.tool)
     await update($, view, v => ({
       ...v,
       now: startedAt,
+      isAsking: ASKS.includes(e.tool),
       calls: [...v.calls, call].slice(-100),
       counts: { ...v.counts, [kind]: (v.counts[kind] ?? 0) + 1 },
+      agents: v.agents.map(a => (a.id === e.agentId ? { ...a, calls: a.calls + 1, doing: call.label } : a)),
     }))
     let isBlocked = true
     try {
@@ -160,9 +290,17 @@ export const register: Register = on => {
       const ms = (await $.clock.now()) - startedAt
       await update($, view, v => ({
         ...v,
+        isAsking: false,
         calls: v.calls.map(c => (c.id === call.id ? { ...c, ms, isBlocked } : c)),
       }))
     }
+  })
+
+  // A permission dialog is open until the call it is for ends.
+  on('classic.PermissionRequest', async ($, e, next) => {
+    await update($, view, v => ({ ...v, isAsking: true }))
+
+    return next(e)
   })
 
   on('classic.PreToolUse', async ($, e, next) => {
@@ -189,6 +327,7 @@ export const register: Register = on => {
     if (lesson && !UNSAFE.test(lesson)) {
       await update($, view, v => ({ ...v, lessons: v.lessons + 1, lastLesson: clip(lesson) }))
     }
+    await save($)
 
     return ran
   })
@@ -197,11 +336,15 @@ export const register: Register = on => {
     const ran = await next(e)
     if (ran.deny === undefined) {
       const id = ran.agentId ?? e.tool_use_id
-      const agent = { id, type: e.subagentType, model: ran.model, isDone: false }
+      const startedAt = await $.clock.now()
+      const agent = {
+        id, type: e.subagentType, model: ran.model ?? '', isDone: false, startedAt,
+        task: promptOf(e.description ?? ''), calls: 0, doing: '',
+      }
       const isUpgraded = e.subagentType === 'canon:builder' && e.model !== undefined
       await update($, view, v => ({
         ...v,
-        agents: [...v.agents, agent].slice(-5),
+        agents: [...v.agents, agent].slice(-20),
         explore: v.explore + (BUILTIN.includes(e.subagentType) ? 1 : 0),
         warns: isUpgraded ? { ...v.warns, upgraded: `Builder was run on ${ran.model}` } : v.warns,
       }))
@@ -211,11 +354,16 @@ export const register: Register = on => {
   })
 
   on('turn.complete', async ($, e, next) => {
-    if (!e.agentId) await update($, view, v => ({ ...v, turnMs: e.durationMs }))
-    else {
+    if (!e.agentId) {
+      const now = await $.clock.now()
+      await update($, view, v => ({ ...v, turnMs: e.durationMs, now, doneAt: now, isAsking: false }))
+      await save($)
+    } else {
+      const now = await $.clock.now()
       await update($, view, v => ({
         ...v,
-        agents: v.agents.map(a => (a.id === e.agentId ? { ...a, isDone: true } : a)),
+        now,
+        agents: v.agents.map(a => (a.id === e.agentId ? { ...a, isDone: true, ms: now - a.startedAt } : a)),
         codeReviewed: v.codeReviewed || isAgentOf(v, e.agentId, 'canon:code-reviewer'),
         securityReviewed: v.securityReviewed || isAgentOf(v, e.agentId, 'canon:security-reviewer'),
       }))
@@ -239,9 +387,9 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
 
     return (
-      <Box flexDirection="column" gap={1}>
-        {cards(v).map(c => (
-          <Svg source={c.source} alt={c.alt} />
+      <Box flexDirection="column" alignItems="center">
+        {cards(v, e.props.scroll.bodyRows, e.props.bodyColumns).map(c => (
+          <Svg source={c.source} alt={c.alt} {...(c.width ? { width: c.width } : {})} />
         ))}
       </Box>
     )

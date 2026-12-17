@@ -8,7 +8,7 @@ Rules for every change: public-safe (no company, customer, project, repo, module
 ```
 plugin/.claude-plugin/plugin.json   manifest: version, skills dirs, agent files, hooks file (add every new dir/file here)
 plugin/core/rules/core.md           always-on core (compact); core-detail.md = the rest; lanes.md = delegation (main session only)
-plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, lesson, panel.tsx + cards.ts + cow.ts (/canon:panel)
+plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
 plugin/core/types/                  state contract of the panel
 plugin/core/agents/                 builder, code-reviewer, security-reviewer, qa-tester (listed one by one in plugin.json)
 plugin/core/skills/                 feature, review, onboard (dispatch to the pack), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit

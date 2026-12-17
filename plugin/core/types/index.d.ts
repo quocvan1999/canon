@@ -6,12 +6,21 @@ export type PanelCall = {
   isBlocked?: boolean
   isAgent?: boolean
   tool: string
+  agentId?: string
 }
 
-export type PanelAgent = { id: string; type: string; model: string; isDone: boolean }
+export type PanelAgent = { id: string; type: string; model: string; isDone: boolean; startedAt: number
+  /** The task it was given, and how it ran. */
+  task: string; ms?: number; calls: number; doing: string }
 
 export type PanelView = {
   head: string
+  /** What canon put into this session's context, and the canon skills used in it. */
+  applied: string[]
+  skills: string[]
+  /** The project folder and its git branch. */
+  folder?: string
+  branch?: string
   turn: number
   model: string
   percent?: number
@@ -19,10 +28,13 @@ export type PanelView = {
   prompt: string
   turnStartedAt: number
   turnMs?: number
+  doneAt?: number
+  isAsking?: boolean
   now: number
   counts: Record<string, number>
-  limits: { kind: string; percent: number }[]
-  usd?: number
+  limits: { kind: string; percent: number; resetsAt?: string }[]
+  /** The limits are what an earlier session saw: no reply has reported them yet. */
+  isStale?: boolean
   guard: number
   checks: number
   lessons: number
