@@ -28,6 +28,7 @@ Extends `rules.md`; nothing here repeats it. Sections are by topic.
 - Permissions: `use<Entity>Permissions` → `canRead/canCreate/canUpdate` from backend codes only.
 - Page: early returns `PageForbidden` → `PageError` (retry) → `PageLoading` (`isLoading`); table `loading={isFetching}`; pagination in the footer.
 - Table: never page math or a row-number cell component for the row number; widths + shared cell content; money right-aligned; actions fixed right; `actions.tsx` reads permissions itself.
+- Table layout: before reporting done, compare its files with the sample's table folder. Wrong: columns and action logic inline in the list component, with a conditional action column. Right: `components/<Entity>Table/{index,columns,actions}.tsx`, with `columns` a static array.
 - Form: `formRef.reset({ __variant, ... })` in `useEffect`; locked fields `disabled={isEdit}`; inline "not found" when editing a missing record.
 - Toolbar options come from `constants.ts`, never inline. Every input, button and switch has an `aria-label`.
 

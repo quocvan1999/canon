@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.2 — 2026-12-17
+- web: table layout must match the standard sample; compare the table files before reporting done
+
 ## 2.1.1 — 2026-12-16
 - New logo: guide page, README and plugin listing icon.
 
