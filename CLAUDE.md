@@ -16,7 +16,7 @@ plugin/packs/<stack>/               pack.json (detection); rules.md (+ rules-det
 plugin/packs/<stack>/templates/standard-module/CURRENT         names the current version
 plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, registration/, src/ (the sample)
 tools/                              check.py (scans), build-docs.py (docs/index.html), release.py, bench/ (fixed tasks: cost + checks)
-.claude/skills/release/             /release
+.claude/skills/canon-release/     /canon-release
 ```
 Stacks: `web` is built. `be`, `flutter`, `android` hold only `pack.json` and a README until built.
 
@@ -64,4 +64,4 @@ Numbers from real sessions, not instructions. Under 10 sessions: say so and chan
 - `claude plugin test plugin` (the panel).
 - `claude plugin validate --strict plugin` and `claude plugin validate --strict .` when `claude` is installed.
 - `docs/index.html` is generated: edit `tools/build-docs.py`, a skill/agent description or `CHANGELOG.md`, then run `python3 tools/build-docs.py`. Never hand-edit it.
-- Release with `/release`: it bumps both versions, writes the CHANGELOG entry, rebuilds the docs, runs the checks and prints the git commands for the maintainer.
+- Release with `/canon-release`: it bumps both versions, writes the CHANGELOG entry, rebuilds the docs, runs the checks and prints the git commands for the maintainer.

@@ -76,6 +76,7 @@ SKILL_VI = {
     "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
     "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
     "feedback": "tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue",
+    "codex": "viết prompt đầy đủ để giao việc cho Codex; xong gõ review để kiểm lại kết quả theo checklist và sinh prompt sửa nếu cần",
     "panel": "mở hoặc đóng bảng theo dõi trực tiếp (tự mở mỗi phiên)",
     "usage": "xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)",
     "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",

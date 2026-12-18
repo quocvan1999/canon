@@ -42,7 +42,7 @@ Chỉ `plugin/` được gửi tới người dùng (marketplace trỏ `source: 
 ```text
 canon/
 ├── .claude-plugin/marketplace.json   marketplace "canon", plugin ở ./plugin, có version
-├── .claude/skills/release/           /release: phát hành (chỉ chạy khi gõ)
+├── .claude/skills/canon-release/           /canon-release: phát hành (chỉ chạy khi gõ)
 ├── README.md                         tài liệu này (cho người phát triển)
 ├── CLAUDE.md                         bản đồ cho agent phát triển canon
 ├── CHANGELOG.md                      lịch sử phiên bản của plugin
@@ -210,7 +210,7 @@ So sánh các file kết quả cùng model. Một lần chạy mỗi bài còn d
 
 **Khi nào bump:** mọi thay đổi dưới `plugin/` cần bump, nếu không người dùng có thể không nhận bản mới. Chỉ đổi tài liệu (README, docs, tools) thì không bump.
 
-Trong phiên Claude Code ở repo, chạy `/release` (skill `.claude/skills/release/`, gọi `tools/release.py`). Chạy thử trước, rồi chạy thật:
+Trong phiên Claude Code ở repo, chạy `/canon-release` (skill `.claude/skills/canon-release/`, gọi `tools/release.py`). Chạy thử trước, rồi chạy thật:
 
 ```bash
 python3 tools/release.py --bump patch --notes "<thay đổi 1>" --notes "<thay đổi 2>" --dry-run

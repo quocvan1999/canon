@@ -24,6 +24,7 @@ Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only 
 - `/canon:kit [list|export|import|lessons|forget]` (manual): local kits and lessons; moving to a new machine.
 - `/canon:feedback [stack] <what went wrong>` (manual): sanitized block; filed as a GitHub Issue only after you approve.
 - `/canon:usage [--all] [--days N]` (manual): tokens, cost and a canon effect report you can send back to improve the plugin.
+- `/canon:codex <what>|review` (manual): write a prompt for Codex to do the work, then review its result.
 - `/canon:panel [open|close]` (manual): live panel; it opens with every session.
 - `/canon:safe-git-commit` (manual): commit only the task's files; never push.
 - `/canon:guide` (manual): this overview.

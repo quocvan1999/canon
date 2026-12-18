@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 — 2026-12-18
+- New /canon:codex skill: writes a self-contained prompt for Codex from the plan agreed in chat, then reviews Codex's uncommitted result against the same checklist and writes a fix prompt if needed.
+- Working lanes: no file is changed and no builder starts until the user gives a go-ahead; questions and ideas are discussion first.
+
 ## 2.4.0 — 2026-12-18
 - Role-based flow: Claude analyzes and plans with you, then builders write, a verify script runs lint, typecheck and tests, a reviewer checks, and each checklist line is reported.
 - New verify script runs the repo's own check commands and returns only the failing lines; it is allowed without a prompt and refuses anything but known project tools.

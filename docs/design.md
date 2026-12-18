@@ -15,7 +15,7 @@ Phạm vi hiện tại: chỉ Claude Code. Codex và Antigravity tính sau.
 
 ```text
  Phát triển (repo canon)                    Sử dụng (mọi máy, mọi dự án)
- sửa → thử → /release → push  ───────────►  cài / cập nhật plugin
+ sửa → thử → /canon-release → push  ───────────►  cài / cập nhật plugin
         ▲                                        │
         │ chắt lọc, người duyệt                  ▼
         └──── GitHub Issue ◄──── bài học ◄──── làm việc hằng ngày
@@ -120,7 +120,7 @@ Gỡ plugin sẽ xóa dữ liệu plugin, trừ khi dùng `--keep-data`.
 
 1. [có] Sửa, chạy `python3 tools/check.py`, thử bằng `claude --plugin-dir ./plugin`.
 2. [sẽ] Chạy bộ bài thử cố định, so chất lượng và token với bản trước.
-3. [có] `/release`, rồi người phát triển tự commit và push.
+3. [có] `/canon-release`, rồi người phát triển tự commit và push.
 4. Cập nhật ở máy dùng (marketplace bên thứ ba mặc định không tự cập nhật):
 
 ```bash

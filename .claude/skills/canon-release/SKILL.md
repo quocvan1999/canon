@@ -1,5 +1,5 @@
 ---
-name: release
+name: canon-release
 description: Release canon - bump the version, changelog, docs, checks. Prints the git commands; never runs git.
 disable-model-invocation: true
 allowed-tools: Read, Bash(python3 tools/*), Bash(command -v *)
