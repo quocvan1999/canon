@@ -58,7 +58,7 @@ canon/
     ├── .claude-plugin/plugin.json    manifest: version, danh sách skills/agents, hooks
     ├── core/
     │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính)
-    │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, lesson, panel.tsx (+ test)
+    │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, verify, lesson, panel.tsx (+ test)
     │   ├── agents/                   builder, scout, code-reviewer, security-reviewer, qa-tester
     │   └── skills/                   feature, debug-systematically (tự chạy); review, onboard, kit (+ kit.py),
     │                                 feedback, guide, usage (+ usage.py, effect.py), safe-git-commit (phải gõ)
@@ -178,7 +178,7 @@ python3 tools/build-docs.py            # sinh lại docs/index.html
 - Công cụ Read đọc file plugin bị hỏi quyền nếu không có hook `allow-own-read`.
 - Ghi vào dữ liệu plugin bằng Write bị chặn; script hoặc hook ghi được.
 - Claude có thể tự chọn `feature` khi được yêu cầu thêm màn hình (Opus chọn; Sonnet lần đo gần nhất làm thẳng theo quy tắc đã chèn).
-- Trên Opus, quy tắc giao việc ở `lanes.md` phải viết dứt khoát thì `builder` mới được dùng.
+- Quy tắc giao việc ở `lanes.md` phải viết dứt khoát thì `builder` mới được dùng; bench `tasks-parallel.json` đo đúng việc này (leader Sonnet + builder Haiku rẻ hơn tự viết khoảng 45%).
 - Dòng `canon-lesson:` được ghi và được nhớ ở phiên sau.
 - `onboard` lưu kit bằng `kit.py`; ở chế độ quyền mặc định có thể bị hỏi quyền cho lệnh Bash.
 

@@ -75,6 +75,8 @@ def scan(base, session_ids, since):
                     row["call " + kind] += 1
                     if kind == "canon:builder" and given.get("model"):
                         row["builder_up"] += 1
+                if part.get("name") == "Bash" and "core/hooks/verify" in ((part.get("input") or {}).get("command") or ""):
+                    row["verify"] += 1
             elif part.get("type") == "tool_result" and tools.get(part.get("tool_use_id")) in READERS:
                 if len(json.dumps(part.get("content"))) >= BIG:
                     row["big"] += 1
@@ -92,6 +94,11 @@ def signals(total, sessions, leaders, long_scout):
     builds = total["call canon:builder"]
     if builds >= 5 and total["builder_up"] >= 0.3 * builds:
         out.append(("BUILDER_UPGRADED", "%d of %d builder calls overrode the model" % (total["builder_up"], builds)))
+    built = total["built"]
+    if built >= 3 and total["built_unreviewed"] >= 0.3 * built:
+        out.append(("REVIEW_SKIPPED", "%d of %d sessions with a builder ran no code review" % (total["built_unreviewed"], built)))
+    if built >= 3 and total["built_unverified"] >= 0.3 * built:
+        out.append(("VERIFY_UNUSED", "%d of %d sessions with a builder never ran verify" % (total["built_unverified"], built)))
     if total["blocks"] >= 0.5 * sessions:
         out.append(("CHECK_BLOCKS", "%d check-hook blocks in %d sessions" % (total["blocks"], sessions)))
     if total["lessons"] >= 3:
@@ -135,6 +142,10 @@ def report(entries, price, base, since, days):
         for key in ("big", "blocks", "lessons"):
             group[key] += row[key]
         total.update(row)
+        if row["call canon:builder"]:
+            total["built"] += 1
+            total["built_unreviewed"] += not row["call canon:code-reviewer"]
+            total["built_unverified"] += not row["verify"]
         if mains[session]:
             leader = max(mains[session], key=mains[session].get)
             leaders[leader] += cost[session]["main"] + cost[session]["sub"]

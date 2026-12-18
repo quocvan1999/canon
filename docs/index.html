@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.3.4.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.4.0.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện chỉ dự án <strong>React</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.3.4 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.4.0 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -87,7 +87,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td><code>/canon:usage</code> <span class="badge"><strong>phải gõ</strong></span></td><td>xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)</td></tr>
 <tr><td><code>/canon:guide</code> <span class="badge"><strong>phải gõ</strong></span></td><td>tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này</td></tr>
 <tr><td><strong>Subagent</strong></td><td></td></tr>
-<tr><td><code>canon:builder</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>viết một module đã duyệt kế hoạch theo module chuẩn (Haiku, không đạt thì Sonnet); dùng khi phiên chính chạy model mạnh hơn</td></tr>
+<tr><td><code>canon:builder</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>viết một module đã duyệt kế hoạch theo module chuẩn (Haiku, không đạt hoặc việc rủi ro thì Sonnet); mỗi module độc lập một builder, chạy song song</td></tr>
 <tr><td><code>canon:scout</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>tìm kiếm rộng, đọc log build/test dài rồi báo kết quả kèm bằng chứng (Haiku); không sửa file (chỉ đọc)</td></tr>
 <tr><td><code>canon:code-reviewer</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>review thay đổi và chạy kiểm tra thật (lint, typecheck, build, test); nên dùng cho việc rủi ro: SQL, phân quyền, migration, component dùng chung (chỉ đọc)</td></tr>
 <tr><td><code>canon:security-reviewer</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>rà soát bảo mật: phân quyền, injection, bí mật trong code, lỗi OWASP (chỉ đọc)</td></tr>
@@ -121,6 +121,14 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.4.0 — 2026-12-18</h3>
+<ul>
+<li>Role-based flow: Claude analyzes and plans with you, then builders write, a verify script runs lint, typecheck and tests, a reviewer checks, and each checklist line is reported.</li>
+<li>New verify script runs the repo&#x27;s own check commands and returns only the failing lines; it is allowed without a prompt and refuses anything but known project tools.</li>
+<li>Independent modules are written by parallel builders; Claude registers the shared files itself.</li>
+<li>Panel: light cream and brown theme, cow avatars for main and sub agents, model badges, token counts, duration bars, a background section and warnings for slow or repeated agents.</li>
+<li>/canon:usage adds REVIEW_SKIPPED and VERIFY_UNUSED signals; bench records tools and agents and adds a seeded-fix task.</li>
+</ul>
 <h3>2.3.4 — 2026-12-17</h3>
 <ul>
 <li>Panel: the main session has its own row showing what it is doing; sub agents are marked as such.</li>

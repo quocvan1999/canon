@@ -12,7 +12,7 @@ Give the user this overview in chat, in their language, in under 25 lines. Read 
 - **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
 - **Check hook (web):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
 - **Guard hook:** blocks reading secret files (`.env*`, key stores); asks before any push, publish, deploy, database write, destructive git or `rm -rf`.
-- **Lanes:** small change → Claude does it; broad search or long logs → `canon:scout` (Haiku); feature on Opus or stronger → `canon:builder` (Haiku; Sonnet for risky work) writes after you approve the plan; risky change → extra review agents.
+- **Flow:** you talk to Claude; it analyzes and asks, then shows the plan and a checklist (your one OK), `canon:builder` writes (Haiku, in parallel per module), a verify script runs lint, typecheck and tests, failures go back to the builder, `canon:code-reviewer` reviews, and Claude reports each checklist line. Small changes skip the flow; risky ones use Sonnet builders and a security review; long logs go to `canon:scout`.
 - **Lessons:** a correction that holds for other projects is saved on this machine and loaded in later sessions.
 
 ## Commands

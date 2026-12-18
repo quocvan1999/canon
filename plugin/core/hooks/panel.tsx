@@ -8,10 +8,10 @@ const PANE = 'canon-panel'
 const EMPTY: PanelView = {
   head: '', applied: [], skills: [], turn: 0, model: '', guard: 0, checks: 0, lessons: 0, lastGuard: '', lastCheck: '',
   lastLesson: '', big: 0, explore: 0, edited: [], codeReviewed: false, securityReviewed: false,
-  warns: {}, calls: [], agents: [], prompt: '', turnStartedAt: 0, now: 0, counts: {}, limits: [],
+  warns: {}, calls: [], agents: [], background: [], prompt: '', turnStartedAt: 0, now: 0, counts: {}, limits: [],
 }
 // Change the tag when PanelView changes: it declines what an earlier version stored.
-const view = atom({ plugin: 'canon', key: 'panel' } as const, EMPTY, { shape: 'panel-8' })
+const view = atom({ plugin: 'canon', key: 'panel' } as const, EMPTY, { shape: 'panel-10' })
 
 // The same limits as skills/usage/effect.py, so the panel and /canon:usage agree.
 const BIG = 20_000
@@ -231,6 +231,9 @@ export const register: Register = on => {
   })
 
   on('turn.start', async ($, e, next) => {
+    // A background task that ended wakes the session with a notice naming it.
+    const ended = [...e.text.matchAll(/<task-id>(\w+)<\/task-id>[\s\S]*?<status>(?:completed|failed|killed|stopped)<\/status>/g)].map(m => m[1])
+    if (ended.length > 0) await update($, view, v => ({ ...v, background: v.background.filter(b => !ended.includes(b.id)) }))
     if (!e.agentId) {
       const now = await $.clock.now()
       const prompt = promptOf(e.text)
@@ -269,6 +272,10 @@ export const register: Register = on => {
     if (e.agentId && used) {
       const prompt =
         used.input_tokens + (used.cache_read_input_tokens ?? 0) + (used.cache_creation_input_tokens ?? 0)
+      const tokens = prompt + (used.output_tokens ?? 0)
+      await update($, view, v => ({
+        ...v, agents: v.agents.map(a => (a.id === e.agentId ? { ...a, tokens } : a)),
+      }))
       if (prompt > SCOUT_PROMPT && isAgentOf(await read($, view), e.agentId, 'canon:scout')) {
         const scoutLong = 'A scout request went over 100k tokens (higher price)'
         await update($, view, v => ({ ...v, warns: { ...v.warns, scoutLong } }))
@@ -297,8 +304,13 @@ export const register: Register = on => {
       id: e.tool_use_id, tool: e.tool, label: labelOf(e), startedAt, isAgent: Boolean(e.agentId), agentId: e.agentId,
     }
     const kind = kindOf(e.tool)
+    // A command sent to the background: shown at once; the next Stop replaces it with the real list.
+    const isBackground = (e as { run_in_background?: boolean }).run_in_background === true
     await update($, view, v => ({
       ...v,
+      background: isBackground
+        ? [...v.background, { id: e.tool_use_id, type: 'shell', label: call.label, startedAt }].slice(-10)
+        : v.background,
       now: startedAt,
       isAsking: ASKS.includes(e.tool),
       calls: [...v.calls, call].slice(-100),
@@ -323,6 +335,11 @@ export const register: Register = on => {
         const isBig =
           !e.agentId && READERS.includes(e.tool) && JSON.stringify(ran.result ?? '').length >= BIG
         if (isBig) await update($, view, v => ({ ...v, big: v.big + 1 }))
+        // The host names the task it started: the notice that it ended uses that id.
+        const taskId = isBackground ? JSON.stringify(ran.result ?? '').match(/background with ID: (\w+)/)?.[1] : undefined
+        if (taskId) {
+          await update($, view, v => ({ ...v, background: v.background.map(b => (b.id === e.tool_use_id ? { ...b, id: taskId } : b)) }))
+        }
       }
 
       return ran
@@ -356,6 +373,18 @@ export const register: Register = on => {
 
   on('classic.Stop', async ($, e, next) => {
     const ran = await next(e)
+    // What still runs after this turn, as the host lists it; a task seen before keeps its start time.
+    const tasks = (e as { background_tasks?: { id: string; type: string; description: string; command?: string }[] }).background_tasks ?? []
+    const now = await $.clock.now()
+    await update($, view, v => ({
+      ...v,
+      background: tasks.map(task => {
+        const label = clip(task.description || task.command?.trim().split(/\s+/)[0] || task.type)
+        const known = v.background.find(b => b.id === task.id || b.label.endsWith(task.description))
+
+        return { id: task.id, type: task.type, label, startedAt: known?.startedAt ?? now }
+      }),
+    }))
     if (ran.block?.includes('canon check')) {
       // The first finding, on the line after the header.
       const lastCheck = clip(ran.block.split('\n')[1] ?? '')
@@ -381,12 +410,10 @@ export const register: Register = on => {
         id, type: e.subagentType, model: ran.model ?? '', isDone: false, startedAt,
         task: promptOf(e.description ?? ''), calls: 0, doing: '',
       }
-      const isUpgraded = e.subagentType === 'canon:builder' && e.model !== undefined
       await update($, view, v => ({
         ...v,
         agents: [...v.agents, agent].slice(-20),
         explore: v.explore + (BUILTIN.includes(e.subagentType) ? 1 : 0),
-        warns: isUpgraded ? { ...v.warns, upgraded: `Builder was run on ${ran.model}` } : v.warns,
       }))
     }
 

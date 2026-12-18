@@ -1,0 +1,21 @@
+[
+  {
+    "id": "two-modules",
+    "prompt": "Add two independent list screens: brands and warehouses, each with keyword and active/inactive filters, paging and a create/edit dialog. Brands: id (string), code (string, required), name (string, required), isActive (boolean); endpoints GET /brands/get-list, POST /brands/create, PUT /brands/update/{id}; permission BRANDS. Warehouses: id (string), code (string, required), name (string, required), address (string), isActive (boolean); endpoints GET /warehouses/get-list, POST /warehouses/create, PUT /warehouses/update/{id}; permission WAREHOUSES. Both permission codes exist in the backend. Write the modules by copying the standard module file by file (do not use scaffold.py). The file plan is approved in advance: do not wait for approval; follow the full flow and run the typecheck.",
+    "expect": "src/modules/brands"
+  },
+  {
+    "id": "rule",
+    "prompt": "New business rule for products: the discount cannot exceed 30% of the price. Reject it in the create/edit form with a clear message, and do not allow toggling Active in the table for a record that breaks the rule. The file plan is approved in advance: do not wait for approval, implement and run the typecheck.",
+    "max_changed": 5,
+    "must": [
+      "0\\.3|30",
+      "canToggle|utils|discount"
+    ]
+  },
+  {
+    "id": "seeded-fix",
+    "seed_set": "hard",
+    "prompt": "The uncommitted changes in this repo implement a new business rule for products: the discount cannot exceed 30% of the price, rejected in the create/edit form, and the Active toggle blocked for records that break the rule. A teammate wrote it. Get it ready to merge: follow the full flow, fix every problem you find, run the typecheck, and report. The file plan is approved in advance: do not wait for approval."
+  }
+]

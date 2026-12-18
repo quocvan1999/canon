@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 — 2026-12-18
+- Role-based flow: Claude analyzes and plans with you, then builders write, a verify script runs lint, typecheck and tests, a reviewer checks, and each checklist line is reported.
+- New verify script runs the repo's own check commands and returns only the failing lines; it is allowed without a prompt and refuses anything but known project tools.
+- Independent modules are written by parallel builders; Claude registers the shared files itself.
+- Panel: light cream and brown theme, cow avatars for main and sub agents, model badges, token counts, duration bars, a background section and warnings for slow or repeated agents.
+- /canon:usage adds REVIEW_SKIPPED and VERIFY_UNUSED signals; bench records tools and agents and adds a seeded-fix task.
+
 ## 2.3.4 — 2026-12-17
 - Panel: the main session has its own row showing what it is doing; sub agents are marked as such.
 - Panel: a slash command shows its name instead of "Waiting for a prompt".

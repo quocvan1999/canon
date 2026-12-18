@@ -1,0 +1,7 @@
+[
+  {
+    "id": "two-modules",
+    "prompt": "Add two independent list screens: brands and warehouses, each with keyword and active/inactive filters, paging and a create/edit dialog. Brands: id (string), code (string, required), name (string, required), isActive (boolean); endpoints GET /brands/get-list, POST /brands/create, PUT /brands/update/{id}; permission BRANDS. Warehouses: id (string), code (string, required), name (string, required), address (string), isActive (boolean); endpoints GET /warehouses/get-list, POST /warehouses/create, PUT /warehouses/update/{id}; permission WAREHOUSES. Both permission codes exist in the backend. Write the modules by copying the standard module file by file (do not use scaffold.py). The file plan is approved in advance: do not wait for approval; follow the full flow and run the typecheck.",
+    "expect": "src/modules/brands"
+  }
+]

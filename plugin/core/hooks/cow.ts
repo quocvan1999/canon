@@ -43,13 +43,13 @@ export const headerSvg = (mood: Mood, page: string, from?: Mood, age = 0) => {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180" font-family="-apple-system,Segoe UI,sans-serif">
 <rect width="360" height="180" fill="${page}"/>
-<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47e6d"/><stop offset="1" stop-color="#966162"/></linearGradient></defs>
+<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d3c0"/><stop offset="1" stop-color="#cfa98f"/></linearGradient></defs>
 <rect width="360" height="174" rx="16" fill="url(#wall)"/>
 ${fade}<clipPath id="round"><circle cx="180" cy="87" r="81"/></clipPath>
 ${from === undefined ? '' : sticker(from, 'old')}${sticker(mood, 'in')}
 <circle cx="180" cy="87" r="78.5" fill="none" stroke="#fff" stroke-width="5"/>
 ${from === undefined ? '' : cup(from, 'out')}${cup(mood, 'in')}
-<rect x="10" y="146" width="${label.length * 6.4 + 18}" height="20" rx="10" fill="#2a1f21" fill-opacity=".75"/>
+<rect x="10" y="146" width="${label.length * 6.4 + 18}" height="20" rx="10" fill="#4a3228" fill-opacity=".85"/>
 <text x="19" y="160" fill="#fbf1ea" font-size="11" font-weight="700">${label}</text>
 </svg>`
 }

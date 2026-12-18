@@ -1,29 +1,51 @@
 #!/usr/bin/env python3
-"""Allow the Read tool on canon's own files (plugin folder and local kits) without a prompt. Nothing else."""
+"""Allow without a prompt: Read on canon's own files (plugin folder and local kits), and canon's verify script.
+
+verify runs only known project tools with no shell syntax, so allowing it allows nothing else.
+"""
 import json
 import os
+import re
+import shlex
 import sys
+
+SHELL = re.compile(r"[;&|<>`$()\n]")
 
 
 def inside(path, root):
     return bool(root) and path.startswith(os.path.realpath(root) + os.sep)
 
 
+def allow(reason):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": reason,
+    }}))
+
+
+def is_verify(command, root):
+    """`python3 <canon root>/core/hooks/verify "<cmd>" ...` and nothing chained to it."""
+    if not root or SHELL.search(command):
+        return False
+    parts = shlex.split(command)
+    script = os.path.realpath(os.path.join(root, "core", "hooks", "verify"))
+    return len(parts) >= 2 and parts[0] in ("python3", "python") and os.path.realpath(parts[1]) == script
+
+
 def main():
     data = json.load(sys.stdin)
-    if data.get("tool_name") != "Read":
+    given = data.get("tool_input") or {}
+    root = os.environ.get("CLAUDE_PLUGIN_ROOT")
+    if data.get("tool_name") == "Bash":
+        if is_verify(given.get("command") or "", root):
+            allow("canon verify runs the repo's own check commands")
         return
-    path = (data.get("tool_input") or {}).get("file_path")
+    path = given.get("file_path") if data.get("tool_name") == "Read" else None
     if not path:
         return
     path = os.path.realpath(path)
     plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA", "")
-    if inside(path, os.environ.get("CLAUDE_PLUGIN_ROOT")) or inside(path, plugin_data and os.path.join(plugin_data, "kits")):
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "allow",
-            "permissionDecisionReason": "canon reads its own rules, templates and kits",
-        }}))
+    if inside(path, root) or inside(path, plugin_data and os.path.join(plugin_data, "kits")):
+        allow("canon reads its own rules, templates and kits")
 
 
 try:

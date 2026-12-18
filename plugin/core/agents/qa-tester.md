@@ -1,6 +1,6 @@
 ---
 name: qa-tester
-description: Writes and runs tests following the repo's existing test conventions. Use when asked to write tests, add coverage or fix failing tests.
+description: Writes and runs tests following the repo's existing test conventions. Use only when the user asks to write tests, add coverage or fix failing tests; running the repo's checks is `core/hooks/verify`, not this agent.
 model: sonnet
 ---
 

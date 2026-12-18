@@ -1,17 +1,17 @@
 // The panel as one framed SVG: the mascot, then equal-width sections, sized to fit the pane.
-import type { PanelView } from '../types'
+import type { PanelCall, PanelView } from '../types'
 import { FADE_MS, headerSvg } from './cow'
 import type { Mood } from './cow'
 
-export const FRAME = '#2a1f21'
-const BOX = '#3a2b2e'
-const LINE = '#554043'
-const TEXT = '#fbf1ea'
-const DIM = '#bfa29c'
-const PINK = '#f49a9a'
-const GREEN = '#9fd08f'
-const YELLOW = '#ffcf3f'
-const RED = '#ff7b7b'
+export const FRAME = '#f6efe7'
+const BOX = '#ffffff'
+const LINE = '#eadfd4'
+const TEXT = '#3f2b22'
+const DIM = '#8a7064'
+const PINK = '#a85a32'
+const GREEN = '#3f7d3a'
+const YELLOW = '#a86f00'
+const RED = '#c0362c'
 
 // One grid for everything: the frame, the section edge, and the text edges inside a section.
 const WIDTH = 360
@@ -23,7 +23,7 @@ const GAP = 8
 const HEADER = Math.round((INNER * 174) / 360)
 const ROW = 22
 const LINE_HEIGHT = 18
-const CELL = 33
+const AGENTS = 3
 /** How long a finished turn keeps the cow celebrating. */
 export const DONE_FOR = 60_000
 // About one pane row and column in CSS pixels, on the low side: the host gives no pixel size, and a tall frame scrolls.
@@ -113,14 +113,54 @@ function mainDoing(v: PanelView): string {
   return call.tool === 'Agent' ? 'waiting for a sub agent' : call.label
 }
 
-/** Two lines: an icon, who and how long, then what about and what now. */
-function agentRow(y: number, isBusy: boolean, name: string, time: string, about: string, doing: string): string {
+/** A model's name in a pill, placed after `name` drawn bold at 12px. */
+function badge(x: number, y: number, label: string): string {
+  if (label === '') return ''
+
   return (
-    icon(isBusy ? 'activity' : 'ok', LEFT, y, isBusy ? PINK : GREEN) +
-    text(LEFT + 18, y, cut(name, 40), isBusy ? PINK : DIM, 12, 'font-weight="700"') +
-    right(y, time) +
-    text(LEFT + 18, y + 15, cut(about, 28), isBusy ? TEXT : DIM, 11) +
-    right(y + 15, cut(doing, 30), isBusy ? TEXT : DIM, 10)
+    `<rect x="${x}" y="${y - 11}" width="${Math.round(label.length * 5.2) + 10}" height="15" rx="4" fill="${LINE}"/>` +
+    text(x + 5, y, label, TEXT, 10)
+  )
+}
+
+/**
+ * A cow's head: brown and larger for the main session, cream and smaller for a sub agent.
+ * Its eyes are open while it works and closed happily when it is done.
+ */
+function avatar(x: number, y: number, isMain: boolean, isBusy: boolean): string {
+  const coat = isMain ? '#a85a32' : '#ecd2b4'
+  const eye = (cx: number) =>
+    isBusy
+      ? `<circle cx="${cx}" cy="12" r="1.9" fill="#3f2b22"/>`
+      : `<path d="M${cx - 2.4} 13q2.4-3.4 4.8 0" fill="none" stroke="#3f2b22" stroke-width="1.5" stroke-linecap="round"/>`
+
+  return (
+    `<g transform="translate(${x} ${y - 13}) scale(${isMain ? 1.05 : 0.92})">` +
+    `<path d="M7 5Q3 4 3 0Q8 0 10 4M21 5Q25 4 25 0Q20 0 18 4" fill="#d9b88f"/>` +
+    `<ellipse cx="3" cy="11" rx="4" ry="3" fill="${coat}"/><ellipse cx="25" cy="11" rx="4" ry="3" fill="${coat}"/>` +
+    `<ellipse cx="14" cy="13.500" rx="12.500" ry="11" fill="${coat}"/>` +
+    (isMain ? '<path d="M5 9q3-6 9-5q1 5-3 7q-5 1-6-2z" fill="#fff"/>' : '') +
+    `<ellipse cx="6" cy="17" rx="2.600" ry="1.800" fill="#f2a9a0" opacity=".7"/><ellipse cx="22" cy="17" rx="2.600" ry="1.800" fill="#f2a9a0" opacity=".7"/>` +
+    eye(9) + eye(19) +
+    `<ellipse cx="14" cy="19" rx="7.500" ry="4.800" fill="#f6c3ba"/>` +
+    `<circle cx="11.300" cy="19" r="1.100" fill="#8a4a44"/><circle cx="16.700" cy="19" r="1.100" fill="#8a4a44"/></g>`
+  )
+}
+
+type Row = { isMain?: boolean; isBusy: boolean; name: string; model: string; time: string; status: string; tokens: string }
+
+/** Two lines: who on which model and how long, then what it does now or how it ended. */
+function agentRow(y: number, r: Row): string {
+  const name = cut(r.isMain ? r.name : `sub · ${r.name}`, 22)
+  const x = LEFT + 34
+
+  return (
+    avatar(LEFT, y + 6, r.isMain === true, r.isBusy) +
+    text(x, y, name, r.isBusy ? PINK : TEXT, 12, 'font-weight="700"') +
+    badge(x + Math.round(name.length * 6.2) + 10, y, r.model) +
+    right(y, r.time) +
+    text(x, y + 16, cut(r.status, r.tokens ? 36 : 42), r.isBusy ? TEXT : GREEN, 11) +
+    right(y + 16, r.tokens, DIM, 10)
   )
 }
 
@@ -142,59 +182,114 @@ function turnSection(v: PanelView): Section {
   }
 }
 
-/** The main session first, then two sub agents, so who is working is always in sight. */
+/** The main session first, then the sub agents, running ones before the newest finished. */
 function agentsSection(v: PanelView): Section {
-  // Running ones first, then the newest.
-  const list = [...v.agents].reverse().sort((a, b) => Number(a.isDone) - Number(b.isDone))
+  const list = [...v.agents].reverse().sort((a, b) => Number(a.isDone) - Number(b.isDone)).slice(0, AGENTS)
   const running = v.agents.filter(a => !a.isDone).length
-  const main = ['main', v.model ? modelName(v.model) : ''].filter(Boolean).join(' · ')
   const elapsed = v.turnStartedAt === 0 ? '' : seconds(v.turnMs ?? Math.max(0, v.now - v.turnStartedAt))
+  const rows: Row[] = [
+    {
+      isMain: true, isBusy: isWorking(v), name: 'main', model: v.model ? modelName(v.model) : '', time: elapsed,
+      status: mainDoing(v), tokens: '',
+    },
+    ...list.map(a => {
+      const time = a.isDone ? a.ms : Math.max(0, v.now - a.startedAt)
+      const now = a.isDone ? `done · ${a.calls} steps` : `→ ${a.doing || 'starting'}`
+
+      return {
+        isBusy: !a.isDone, name: a.type.replace('canon:', ''), model: a.model ? modelName(a.model) : '',
+        time: time === undefined ? '' : seconds(time),
+        status: a.task ? `${now} · ${a.task}` : now, tokens: a.tokens === undefined ? '' : thousands(a.tokens),
+      }
+    }),
+  ]
+  const empty = v.agents.length === 0
 
   return {
-    height: 132,
+    height: 26 + rows.length * 36 + (empty ? 18 : 0),
     body: top =>
       title('agents', top, 'agents') +
-      right(top + 18, v.agents.length === 0 ? '' : `sub: ${running} running · ${v.agents.length - running} done`, running ? PINK : DIM, 10) +
-      agentRow(top + 38, isWorking(v), main, elapsed, isWorking(v) ? 'working directly' : 'not working', mainDoing(v)) +
-      [0, 1]
-        .map(i => {
-          const a = list[i]
-          const y = top + 72 + i * 34
-          if (!a) return text(LEFT, y, i === 0 ? 'No sub agent in this session' : '–', i === 0 ? DIM : LINE, 11)
-          const time = a.isDone ? a.ms : Math.max(0, v.now - a.startedAt)
-          const name = ['sub', a.type.replace('canon:', ''), a.model ? modelName(a.model) : ''].filter(Boolean).join(' · ')
-          const doing = a.isDone ? `done · ${a.calls} calls` : `→ ${a.doing || 'starting'}`
+      right(top + 18, empty ? '' : `${running} running · ${v.agents.length - running} done`, running ? PINK : DIM, 10) +
+      rows.map((r, i) => agentRow(top + 38 + i * 36, r)).join('') +
+      (empty ? text(LEFT, top + 74, 'No sub agent in this session', DIM, 11) : ''),
+  }
+}
 
-          return agentRow(y, !a.isDone, name, time === undefined ? '' : seconds(time), a.task || 'no description', doing)
+/** Work still running in the background; no section when there is none. */
+function backgroundSection(v: PanelView): Section | undefined {
+  const list = v.background.slice(-3)
+  if (list.length === 0) return undefined
+
+  return {
+    height: 26 + list.length * ROW,
+    body: top =>
+      title('terminal', top, 'background') +
+      right(top + 18, `${v.background.length} running`, PINK, 10) +
+      list
+        .map((b, i) => {
+          const y = top + 42 + i * ROW
+
+          return (
+            icon(b.type === 'shell' ? 'terminal' : 'plug', LEFT, y, PINK) +
+            text(LEFT + 20, y, cut(b.label, 34), TEXT, 12) +
+            right(y, seconds(Math.max(0, v.now - b.startedAt)), PINK, 11)
+          )
         })
         .join(''),
   }
 }
 
-/** Always `room` rows, so the panel keeps one shape; a row without a call is a dim dash. */
+/** How long a call has run or ran; unknown for one read back from a transcript. */
+const spent = (c: PanelCall, now: number) => c.ms ?? Math.max(0, now - c.startedAt)
+
+/** The calls that no longer fit, as one line: how many, of which tools, and their time. */
+function earlierRow(y: number, calls: PanelCall[]): string {
+  const tools = new Map<string, number>()
+  for (const c of calls) {
+    const name = c.tool.startsWith('mcp__') ? 'MCP' : c.tool
+    tools.set(name, (tools.get(name) ?? 0) + 1)
+  }
+  const most = [...tools].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name, n]) => `${name} ${n}`).join(', ')
+  const ms = calls.reduce((sum, c) => sum + Math.max(0, c.ms ?? 0), 0)
+
+  return (
+    icon('layers', LEFT, y) +
+    text(LEFT + 20, y, cut(`${calls.length} earlier steps (${most})`, 40), DIM, 12) +
+    right(y, ms > 0 ? seconds(ms) : '')
+  )
+}
+
 /** `height` is what the other sections leave: it takes as many rows as fit. */
 function timelineSection(v: PanelView, height: number): Section {
   const room = Math.floor((height - 12) / ROW)
-  const shown = v.calls.slice(-room)
+  const hidden = v.calls.length > room ? v.calls.length - room + 1 : 0
+  const shown = v.calls.slice(hidden)
+  const longest = Math.max(1, ...shown.map(c => spent(c, v.now)))
 
   return {
     height,
     body: top =>
       Array.from({ length: room }, (_, i) => {
-        const c = shown[i]
         const y = top + 21 + i * ROW
+        if (hidden > 0 && i === 0) return earlierRow(y, v.calls.slice(0, hidden))
+        const c = shown[hidden > 0 ? i - 1 : i]
         if (!c) {
           const empty = i === 0 ? 'No tool calls yet' : '–'
 
           return icon('dot', LEFT, y, LINE) + text(LEFT + 20, y, empty, i === 0 ? DIM : LINE, 12)
         }
-        const x = c.isAgent ? LEFT + 10 : LEFT
-        const color = c.isBlocked ? RED : c.ms === undefined ? PINK : TEXT
+        const x = c.isAgent ? LEFT + 12 : LEFT
+        const isRunning = c.ms === undefined
+        const color = c.isBlocked ? RED : isRunning ? PINK : TEXT
+        const ms = spent(c, v.now)
+        const bar = (width: number, fill: string) =>
+          `<rect x="242" y="${y - 6}" width="${width}" height="4" rx="2" fill="${fill}"/>`
 
         return (
-          icon(glyph(c.tool), x, y, c.isBlocked ? RED : c.ms === undefined ? PINK : DIM) +
-          text(x + 20, y, cut(c.label, c.isAgent ? 34 : 36), color, 12, c.ms === undefined ? 'font-weight="700"' : '') +
-          right(y, c.isBlocked ? 'blocked' : c.ms === undefined ? `${seconds(Math.max(0, v.now - c.startedAt))}…` : c.ms < 0 ? '' : seconds(c.ms), c.isBlocked ? RED : DIM)
+          icon(glyph(c.tool), x, y, c.isBlocked ? RED : isRunning ? PINK : DIM) +
+          text(x + 20, y, cut(c.label, c.isAgent ? 28 : 30), color, 12, isRunning ? 'font-weight="700"' : '') +
+          (c.isBlocked || ms < 0 ? '' : bar(44, LINE) + bar(clamp(Math.round((44 * ms) / longest), 4, 44), isRunning ? PINK : DIM)) +
+          right(y, c.isBlocked ? 'blocked' : isRunning ? `${seconds(ms)}…` : ms < 0 ? '' : seconds(ms), c.isBlocked ? RED : DIM)
         )
       }).join(''),
   }
@@ -266,41 +361,50 @@ function headerOf(mood: Mood): string {
   return headerSvg(mood, FRAME, age < FADE_MS ? shown.from : undefined, age)
 }
 
-/** canon: what it put into this session and what it did here. */
+/** canon: what it put into this session and what it did here, one line each. */
 function canonSection(v: PanelView): Section {
   const [version, stack, kit] = v.head.split(' | ')
   const review = v.edited.length > 0
     ? `${v.edited.length} edited · code ${v.codeReviewed ? '✓' : '–'} · sec ${v.securityReviewed ? '✓' : '–'}`
     : 'nothing edited'
   const stackName = stack?.replace('stacks: ', '') ?? '–'
-  const kitName = kit === undefined ? '–' : kit.includes('/canon:onboard') ? 'none, run /canon:onboard' : kit.replace('kit: ', '')
-  const rows: [Icon, string, string][] = [
-    ['layers', 'stack', stackName],
-    ['book', 'kit', kitName.startsWith('none') ? 'run /canon:onboard' : kitName],
-    ['folder', 'project', [v.folder, v.branch].filter(Boolean).join(' · ') || '–'],
-    ['file', 'rules', v.applied.join(' · ') || '–'],
-    ['spark', 'skills', v.skills.join(' · ') || 'none yet'],
-    ['eye', 'review', review],
+  const kitName = kit === undefined ? '–' : kit.includes('/canon:onboard') ? 'run /canon:onboard' : kit.replace('kit: ', '')
+  const rows: [Icon, string][] = [
+    ['folder', [v.folder, v.branch].filter(Boolean).join(' · ') || '–'],
+    ['layers', `stack ${stackName} · kit ${kitName}`],
+    ['spark', [...v.applied, ...v.skills].join(' · ') || 'no rules or skills yet'],
+    ['eye', review],
   ]
 
   return {
-    // Two columns, filled row by row: the name over its value.
-    height: Math.ceil(rows.length / 2) * CELL + 28,
+    height: rows.length * LINE_HEIGHT + 32,
     body: top =>
       title('info', top, 'session') +
       right(top + 18, version || 'canon', DIM, 10) +
       rows
-        .map(([mark, name, value], i) => {
-          const x = LEFT + (i % 2) * (INNER / 2 - 6)
-          const y = top + 39 + Math.floor(i / 2) * CELL
+        .map(([mark, value], i) => {
+          const y = top + 39 + i * LINE_HEIGHT
 
-          return icon(mark, x, y) + text(x + 18, y, name, DIM, 10) + text(x + 18, y + 14, cut(value, 26), TEXT, 11)
+          return icon(mark, LEFT, y) + text(LEFT + 18, y, cut(value, 46), TEXT, 12)
         })
         .join(''),
   }
 }
 
-/** What canon stopped or learned here, and the one thing worth attention. */
+const SLOW = 300_000
+
+/** An agent that runs long, or the same task started twice (a retry). */
+function agentWarns(v: PanelView): string[] {
+  const slow = v.agents.find(a => !a.isDone && v.now - a.startedAt > SLOW)
+  const retry = v.agents.find((a, i) => a.task !== '' && v.agents.findIndex(b => b.type === a.type && b.task === a.task) < i)
+
+  return [
+    slow ? `${slow.type.replace('canon:', '')} has run over ${Math.floor((v.now - slow.startedAt) / 60_000)} min` : '',
+    retry ? `${retry.type.replace('canon:', '')} ran again: ${cut(retry.task, 20)}` : '',
+  ]
+}
+
+/** What canon stopped or learned here, and the one thing worth attention when there is one. */
 function healthSection(v: PanelView): Section {
   const reason =
     (v.lastCheck && `check: ${v.lastCheck}`) ||
@@ -309,36 +413,31 @@ function healthSection(v: PanelView): Section {
   const warns = [
     v.explore > 0 ? 'Explore used: canon:scout is cheaper' : '',
     v.big > 1 && !v.agents.some(a => a.type === 'canon:scout') ? `${v.big} large reads and no scout` : '',
-    v.warns.upgraded,
     v.warns.scoutLong,
     v.warns.leader,
+    ...agentWarns(v),
   ].filter(Boolean) as string[]
   const more = warns.length > 1 ? `  (+${warns.length - 1})` : ''
-  const [mark, note, color]: [Icon, string, string] = warns[0]
+  const note: [Icon, string, string] | undefined = warns[0]
     ? ['warn', `${cut(warns[0], 42)}${more}`, YELLOW]
-    : reason ? ['info', reason, DIM] : ['ok', 'no warnings', GREEN]
-  const tiles: [Icon, string, number, string][] = [
+    : reason ? ['info', reason, DIM] : undefined
+  const counts: [Icon, string, number, string][] = [
     ['shield', 'guard', v.guard, RED],
     ['checks', 'checks', v.checks, YELLOW],
     ['bulb', 'lessons', v.lessons, GREEN],
   ]
-  const wide = (INNER - 24 - 12) / 3
 
   return {
-    height: 58,
+    height: note ? 50 : 32,
     body: top =>
-      tiles
-        .map(([tile, name, count, hot], i) => {
-          const x = LEFT + i * (wide + 6)
+      counts
+        .map(([mark, name, count, hot], i) => {
+          const x = LEFT + i * 100
 
-          return (
-            `<rect x="${x}" y="${top + 8}" width="${wide}" height="22" rx="7" fill="${FRAME}"/>` +
-            icon(tile, x + 10, top + 23, count > 0 ? hot : DIM) +
-            text(x + 28, top + 23, `${name} ${count}`, count > 0 ? TEXT : DIM, 11)
-          )
+          return icon(mark, x, top + 21, count > 0 ? hot : DIM) + text(x + 18, top + 21, `${name} ${count}`, count > 0 ? TEXT : DIM, 11)
         })
         .join('') +
-      icon(mark, LEFT, top + 47, color) + text(LEFT + 18, top + 47, cut(note, 50), color, 11),
+      (note ? icon(note[0], LEFT, top + 39, note[2]) + text(LEFT + 18, top + 39, cut(note[1], 50), note[2], 11) : ''),
   }
 }
 
@@ -351,15 +450,17 @@ export type Card = { alt: string; source: string; width?: number }
 export function cards(v: PanelView, paneRows: number, paneColumns: number): Card[] {
   const paneWidth = paneColumns * PANE_COLUMN
   const tall = Math.floor((WIDTH * (paneRows - SPARE_ROWS) * PANE_ROW) / paneWidth)
+  const background = backgroundSection(v)
   const fixed = [turnSection(v), agentsSection(v), usageSection(v), canonSection(v), healthSection(v)]
-  const others = EDGE * 2 + HEADER + GAP * 6 + fixed.reduce((sum, section) => sum + section.height, 0)
+  const extra = background ? [background] : []
+  const others = EDGE * 2 + HEADER + GAP * (6 + extra.length) + [...fixed, ...extra].reduce((sum, section) => sum + section.height, 0)
   const timeline = timelineSection(v, Math.max(3 * ROW + 12, tall - others))
   const [turn, agents, usage, canon, health] = fixed as [Section, Section, Section, Section, Section]
   // The header is a drawing of its own, placed on the same edges as the sections.
   const header = headerOf(moodOf(v))
     .replace('viewBox="0 0 360 180" width="360" height="180"', `viewBox="0 0 360 174" x="${EDGE}" y="${EDGE}" width="${INNER}" height="${HEADER}"`)
   let y = EDGE + HEADER
-  const body = [turn, agents, timeline, usage, canon, health].map(section => {
+  const body = [turn, agents, ...extra, timeline, usage, canon, health].map(section => {
     const top = y + GAP
     y = top + section.height
 

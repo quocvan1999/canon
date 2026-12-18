@@ -1,5 +1,7 @@
 {
-  "modules": ["./panel.tsx"],
+  "modules": [
+    "./panel.tsx"
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -37,7 +39,7 @@
         ]
       },
       {
-        "matcher": "Read",
+        "matcher": "Read|Bash",
         "hooks": [
           {
             "type": "command",

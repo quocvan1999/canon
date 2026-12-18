@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 TEMPLATE = os.path.join(ROOT, "plugin", "packs", "web", "templates", "standard-module")
 ALLOWED = ["Bash(npm run typecheck*)", "Bash(npx tsc *)", "Bash(grep *)", "Bash(find *)", "Bash(wc *)",
            "Bash(sort *)", "Bash(xargs wc *)", "Bash(ls *)", "Bash(cat *)", "Bash(npm --prefix * run typecheck*)", "Bash(git status *)", "Bash(git diff *)",
-           "Bash(python3 *scaffold.py*)", "Bash(python3 *check_module.py*)"]
+           "Bash(python3 *scaffold.py*)", "Bash(python3 *check_module.py*)", "Bash(python3 *core/hooks/verify*)"]
 # Subset of BLOCKLIST greps that needs no judgment: any hit is a defect.
 BANNED = [r"\bmemo\(|displayName", r":\s*(any|unknown)\b|as (any|unknown)\b", r"isLoading \|\| isFetching",
           r"message\.(success|error)|notification\."]
@@ -127,11 +127,30 @@ def quality(module):
             "extra_files": sorted(tree(module) - sample)}
 
 
+def bugs_left(name, path):
+    """Planted bugs (tools/bench/review.py) whose wrong code is still in the module after the run."""
+    import review
+    sys.dont_write_bytecode = True
+    bugs = review.SETS[name][2]
+    left = []
+    for bug, _pattern, source, _old, new in bugs:
+        try:
+            with open(os.path.join(path, review.M + source), encoding="utf-8") as f:
+                if new in f.read():
+                    left.append(bug)
+        except OSError:
+            pass
+    return {"bugs_planted": len(bugs), "bugs_left": left}
+
+
 def checks(task, path):
     status = sh(["git", "status", "--porcelain", "-uall"], path).stdout.splitlines()
     changed = [line[3:] for line in status]
     out = {"typecheck": typecheck(path).returncode == 0, "changed_files": len(changed)}
-    if task.get("expect"):
+    if task.get("seed_set"):
+        out.update(bugs_left(task["seed_set"], path))
+        out["pass"] = out["typecheck"] and not out["bugs_left"]
+    elif task.get("expect"):
         module = os.path.join(path, task["expect"])
         files = [f for f in glob.glob(os.path.join(module, "**", "*.ts*"), recursive=True)]
         out["module_files"] = len(files)
@@ -155,7 +174,7 @@ def checks(task, path):
 
 def run_task(task, path, args):
     # A throwaway copy of the plugin: the session may read the template and can never edit the repo.
-    cmd = ["claude", "-p", task["prompt"], "--output-format", "json", "--model", args.model,
+    cmd = ["claude", "-p", task["prompt"], "--output-format", "stream-json", "--verbose", "--model", args.model,
            "--permission-mode", "acceptEdits",
            "--max-budget-usd", str(args.budget), "--allowedTools", ",".join(ALLOWED)]
     if args.no_plugin:  # an installed canon must not leak into the baseline
@@ -166,10 +185,36 @@ def run_task(task, path, args):
         shutil.copytree(args.plugin, plugin)
         cmd += ["--plugin-dir", plugin, "--add-dir", plugin]
     result = sh(cmd, path, stdin=subprocess.DEVNULL, timeout=1800)
-    try:
-        return json.loads(result.stdout)
-    except ValueError:
+    events = []
+    for line in result.stdout.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass
+    final = [e for e in events if e.get("type") == "result"]
+    if not final:
         sys.exit("claude failed (%s):\n%s" % (result.returncode, (result.stderr or result.stdout)[-2000:]))
+    return final[-1], flow(events)
+
+
+def flow(events):
+    """What the session did: tools used, which agents ran on which model, and the flow's own steps."""
+    tools, agents, steps = {}, [], {"verify": 0, "send_message": 0}
+    for event in events:
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else []:
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            name, data = block.get("name", ""), block.get("input") or {}
+            tools[name] = tools.get(name, 0) + 1
+            if name in ("Agent", "Task"):
+                agents.append({"type": data.get("subagent_type"), "model": data.get("model")})
+            if name == "SendMessage":
+                steps["send_message"] += 1
+            if name == "Bash" and "core/hooks/verify" in (data.get("command") or ""):
+                steps["verify"] += 1
+    return {"tools": tools, "agents": agents, **steps}
 
 
 def main():
@@ -231,14 +276,17 @@ def main():
     kit = install_kit(args) if args.variant and not args.no_plugin else None
     for task in [t for t in tasks for _ in range(args.repeat)]:
         path = fresh_copy(workdir, base, task["id"])
-        reply = run_task(task, path, args)
+        if task.get("seed_set"):
+            import review
+            review.seed(path, task["seed_set"])
+        reply, trace = run_task(task, path, args)
         row = {"task": task["id"], "usd": round(reply.get("total_cost_usd") or 0, 4),
                "turns": reply.get("num_turns"), "seconds": round((reply.get("duration_ms") or 0) / 1000),
                "denied": len(reply.get("permission_denials") or []), "error": bool(reply.get("is_error")),
                "models": {m: {k: u.get(k) for k in ("inputTokens", "outputTokens", "cacheReadInputTokens",
                                                     "cacheCreationInputTokens")}
                           for m, u in (reply.get("modelUsage") or {}).items()},
-               "checks": checks(task, path)}
+               "flow": trace, "checks": checks(task, path)}
         print(json.dumps(row))
         rows.append(row)
     if kit:

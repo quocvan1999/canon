@@ -1,0 +1,39 @@
+{
+  "canon": "2.3.4",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "two-modules",
+      "usd": 0.2853,
+      "turns": 5,
+      "seconds": 14,
+      "denied": 1,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 24,
+          "outputTokens": 5961,
+          "cacheReadInputTokens": 562609,
+          "cacheCreationInputTokens": 31489
+        },
+        "claude-haiku-5-5": {
+          "inputTokens": 34,
+          "outputTokens": 40629,
+          "cacheReadInputTokens": 723347,
+          "cacheCreationInputTokens": 126619
+        }
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 44,
+        "module_files": 20,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 685,
+        "registered": 3,
+        "pass": true
+      }
+    }
+  ]
+}

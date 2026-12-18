@@ -164,9 +164,9 @@ test('the panel marks an old quota, keeps counters over a restart and shows a ru
   await $.tool.call({ tool: 'Read', file_path: '/x/list.tsx', tool_use_id: 't2', agentId: 'a1' })
   await ui.unmount()
   const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('sub · scout · Haiku 5.5')
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).toContain('Haiku 5.5')
   const shown = JSON.stringify(await after.findAll({ type: 'Svg' }))
-  for (const text of ['map the pages', '→ Read list.tsx', 'sub: 1 running · 0 done', 'sub · scout', 'main', 'feature']) {
+  for (const text of ['map the pages', '→ Read list.tsx', '1 running · 0 done', 'scout', 'main', 'feature']) {
     expect(shown).toContain(text)
   }
   await after.unmount()
@@ -219,8 +219,88 @@ test('the panel names a slash command and what the main session is doing', async
   await $.turn.start({ turnId: 't1', text: '<command-message>canon:review</command-message><command-name>/canon:review</command-name>' })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['/canon:review', 'working directly', 'thinking']) {
+  for (const text of ['/canon:review', 'main', 'thinking']) {
     expect(drawn).toContain(text)
   }
   await ui.unmount()
+})
+
+test('the panel warns about a slow agent and a repeated task', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  let now = 0
+  on('clock.now', () => ({ value: now }))
+  on('agent.spawn', () => ({ agentId: 'a1', model: 'claude-haiku-5-5' }))
+  on('tool.call', () => ({ result: 'ok' }))
+
+  await $.agent.spawn({ subagentType: 'canon:builder', prompt: 'x', description: 'products page', tool_use_id: 't1' })
+  now = 400_000
+  // A call moves the panel's clock on.
+  await $.tool.call({ tool: 'Read', file_path: '/x', tool_use_id: 't9' })
+  const slow = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await slow.findAll({ type: 'Svg' }))).toContain('builder has run over 6 min')
+  await slow.unmount()
+  await $.agent.spawn({ subagentType: 'canon:builder', prompt: 'x', description: 'products page', tool_use_id: 't2' })
+  const again = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await again.findAll({ type: 'Svg' }))).toContain('(+1)')
+  await again.unmount()
+})
+
+test('the panel lists work running in the background and drops it when the host stops listing it', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('clock.now', () => ({ value: 0 }))
+  on('tool.call', () => ({ result: 'started' }))
+  on('classic.Stop', () => ({}))
+
+  await $.tool.call({ tool: 'Bash', command: 'sleep 900', description: 'progress timer', run_in_background: true })
+  const hint = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await hint.findAll({ type: 'Svg' }))).toContain('1 running')
+  await hint.unmount()
+  await $.classic.Stop({
+    stop_hook_active: false,
+    background_tasks: [{ id: 'b1', type: 'shell', status: 'running', description: 'progress timer' }],
+  })
+  const listed = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await listed.findAll({ type: 'Svg' }))).toContain('progress timer')
+  await listed.unmount()
+  await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
+  const gone = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await gone.findAll({ type: 'Svg' }))).not.toContain('1 running')
+  await gone.unmount()
+})
+
+test('the panel drops a background task as soon as its end notice arrives', async ($, on) => {
+  const state = new Map<string, { value: unknown; version: number }>()
+  on('state.get', (_, e) => ({ value: state.get(e.key) ?? { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    const version = (state.get(e.key)?.version ?? 0) + 1
+    state.set(e.key, { value: e.value, version })
+
+    return { value: { version, isSet: true } }
+  })
+  on('clock.now', () => ({ value: 0 }))
+  on('tool.call', () => ({ result: 'Command running in background with ID: b42. Output is being written to a file.' }))
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+
+  await $.tool.call({ tool: 'Bash', command: 'sleep 9', description: 'wait a bit', run_in_background: true })
+  const before = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await before.findAll({ type: 'Svg' }))).toContain('1 running')
+  await before.unmount()
+  await $.turn.start({ turnId: 't2', text: '<task-notification><task-id>b42</task-id><status>completed</status></task-notification>' })
+  const after = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(JSON.stringify(await after.findAll({ type: 'Svg' }))).not.toContain('1 running')
+  await after.unmount()
 })

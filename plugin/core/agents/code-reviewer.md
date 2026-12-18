@@ -9,7 +9,7 @@ You are a senior reviewer. Review only the changes (uncommitted diff, or the bra
 
 Method, before any section below:
 - Open every changed file in full, not only the hunks. List the files you opened.
-- Turn the request into a checklist of requirements; mark each one met or missing, with file:line evidence.
+- Use the acceptance checklist you were given (else turn the request into one); mark each line met or missing, with file:line evidence.
 - Never answer "looks good" without that evidence. If you find nothing, still list what you checked and the check results.
 
 Rules to apply: the compact canon rules and kit injected at start, plus the detail files named in the context header (read the one for the stack you review; if a part says "read these", read it). Web: also the standard module's `BLOCKLIST.md` and `CONTRACT.md`. Repo instructions and the kit win on paths and names.

@@ -1,6 +1,6 @@
 # canon web kit format
 
-Location: `<canon data>/kits/web/<repo>/`. Three files plus the optional `scaffold.json`, nothing else. The session-start hook injects `rules.md` and `deviations.md` when `meta.json` matches the repo (git remote; folder name only when the repo or the kit has no remote), so keep both short. It also warns when a source path written in backticks in `rules.md` no longer exists, so write paths from the repo root. The hook budget is 9,500 characters and core, lanes and web rules take about 4,300, leaving about 5,000 for the kit; a kit file that does not fit is listed by path and read on demand.
+Location: `<canon data>/kits/web/<repo>/`. Three files plus the optional `scaffold.json`, nothing else. The session-start hook injects `rules.md` and `deviations.md` when `meta.json` matches the repo (git remote; folder name only when the repo or the kit has no remote), so keep both short. It also warns when a source path written in backticks in `rules.md` no longer exists, so write paths from the repo root. The hook budget is 9,500 characters and core, lanes and web rules take about 6,000, leaving about 3,500 for the kit; a kit file that does not fit is listed by path and read on demand.
 
 ## rules.md
 ```markdown

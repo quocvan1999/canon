@@ -1,0 +1,96 @@
+{
+  "canon": "2.3.4",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "two-modules",
+      "usd": 0.5379,
+      "turns": 11,
+      "seconds": 26,
+      "denied": 0,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 44,
+          "outputTokens": 10529,
+          "cacheReadInputTokens": 1272774,
+          "cacheCreationInputTokens": 53754
+        },
+        "claude-haiku-5-5": {
+          "inputTokens": 92,
+          "outputTokens": 67170,
+          "cacheReadInputTokens": 2891540,
+          "cacheCreationInputTokens": 221763
+        }
+      },
+      "flow": {
+        "tools": {
+          "Skill": 1,
+          "Read": 124,
+          "Bash": 27,
+          "Agent": 3,
+          "Edit": 13,
+          "Write": 42
+        },
+        "agents": [
+          {
+            "type": "canon:builder",
+            "model": null
+          },
+          {
+            "type": "canon:builder",
+            "model": null
+          },
+          {
+            "type": "canon:code-reviewer",
+            "model": null
+          }
+        ],
+        "verify": 1,
+        "send_message": 0
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 46,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 703,
+        "registered": 3,
+        "pass": true
+      }
+    },
+    {
+      "task": "rule",
+      "usd": 0.1795,
+      "turns": 14,
+      "seconds": 28,
+      "denied": 2,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 18,
+          "outputTokens": 3539,
+          "cacheReadInputTokens": 388253,
+          "cacheCreationInputTokens": 26319
+        }
+      },
+      "flow": {
+        "tools": {
+          "Bash": 7,
+          "Edit": 6
+        },
+        "agents": [],
+        "verify": 0,
+        "send_message": 0
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 4,
+        "missing": [],
+        "pass": true
+      }
+    }
+  ]
+}

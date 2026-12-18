@@ -19,8 +19,9 @@ Show, in the user's language:
 - the tree to create, each file with its one-line job and the sample file it mirrors;
 - the real backend fields and endpoints (ask if unknown; never invent fields, codes or endpoints);
 - the permission code (must exist in the backend), menu leaf and route, with the real register files from the kit;
-- shared components reused (from the kit's slot map).
-Stop until the user approves.
+- shared components reused (from the kit's slot map);
+- the acceptance checklist: one checkable line per requirement (filters, paging, dialog fields, permission, states), used later by the builders, the review and the final report.
+Stop until the user approves, unless the request already names the files or comes with a spec: then show the plan in one line and go on.
 
 ## 4. Write
 New CRUD list: after approval run `STD/scaffold.py` (spec format in its docstring; `--config <kit>/scaffold.json` when it exists), then do only the registration and what the spec cannot express (business rules in `utils/`, special cells). Steps 1-3 are for everything else.
@@ -34,4 +35,4 @@ New CRUD list: after approval run `STD/scaffold.py` (spec format in its docstrin
 canon's Stop hook runs `STD/check_module.py` on the modules you edited and sends back any finding, so do not run greps by hand or claim the check result. Fix what it reports; say why when a line must stay. Still read the module once for what no script sees: types only from schemas; API sends the payload as-is; no backend label or flag mirrors; one write schema with `__variant`; no error parsers or tests the sample lacks.
 
 ## 6. Verify and report
-Run the kit's lint, format check and typecheck/build for the touched app. Report in the user's language: files created, the build results (real output), open questions. Never claim it works without running the checks.
+Run the kit's lint, format check and typecheck/build for the touched app with `python3 <canon root>/core/hooks/verify "<cmd>" ...` (the failing lines go back to the builder, see `lanes.md`). Report in the user's language: files created, the build results (real output), open questions. Never claim it works without running the checks.

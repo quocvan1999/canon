@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Run the repo's own check commands and report only what a model needs: pass or fail, and the failing lines.
+
+  python3 verify "<lint cmd>" "<typecheck cmd>" ["<test cmd>" ...]
+
+Each argument is one command, run without a shell, from the current folder. Only common project tools are
+allowed and no shell syntax, so this cannot be used to run anything else. Exit 0 only when all pass.
+"""
+import re
+import shlex
+import subprocess
+import sys
+import time
+
+TOOLS = {"npm", "pnpm", "yarn", "bun", "npx", "tsc", "eslint", "prettier", "vitest", "jest", "biome",
+         "cargo", "go", "flutter", "dart", "gradle", "./gradlew", "make", "pytest", "ruff", "mypy"}
+SHELL = re.compile(r"[;&|<>`$()\n]")
+TIMEOUT = 600
+TAIL = 30
+
+
+def run(command):
+    if SHELL.search(command):
+        return None, "shell syntax is not allowed"
+    parts = shlex.split(command)
+    if not parts or parts[0] not in TOOLS:
+        return None, "tool not allowed: %s" % (parts[0] if parts else "")
+    started = time.time()
+    try:
+        done = subprocess.run(parts, capture_output=True, text=True, timeout=TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return None, str(error)[:200]
+    lines = (done.stdout + done.stderr).splitlines()
+    return (done.returncode, round(time.time() - started), lines[-TAIL:]), ""
+
+
+def main(commands):
+    if not commands:
+        sys.exit("usage: verify <command> [<command> ...]")
+    failed = 0
+    for command in commands:
+        result, why = run(command)
+        if result is None:
+            failed += 1
+            print("FAIL %s\n  not run: %s" % (command, why))
+            continue
+        code, seconds, tail = result
+        print("%s %s (%ds)" % ("PASS" if code == 0 else "FAIL", command, seconds))
+        if code:
+            failed += 1
+            print("\n".join("  " + line for line in tail))
+    print("verify: %s" % ("all passed" if not failed else "%d of %d failed" % (failed, len(commands))))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

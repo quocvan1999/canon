@@ -81,7 +81,7 @@ SKILL_VI = {
     "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",
 }
 AGENT_VI = {
-    "builder": "viết một module đã duyệt kế hoạch theo module chuẩn (Haiku, không đạt thì Sonnet); dùng khi phiên chính chạy model mạnh hơn",
+    "builder": "viết một module đã duyệt kế hoạch theo module chuẩn (Haiku, không đạt hoặc việc rủi ro thì Sonnet); mỗi module độc lập một builder, chạy song song",
     "scout": "tìm kiếm rộng, đọc log build/test dài rồi báo kết quả kèm bằng chứng (Haiku); không sửa file",
     "code-reviewer": "review thay đổi và chạy kiểm tra thật (lint, typecheck, build, test); nên dùng cho việc rủi ro: SQL, phân quyền, migration, component dùng chung",
     "security-reviewer": "rà soát bảo mật: phân quyền, injection, bí mật trong code, lỗi OWASP",

@@ -5,6 +5,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +50,27 @@ def frontmatter(text):
         k, _, v = line.partition(":")
         if v:
             out[k.strip()] = v.strip()
+    return out
+
+
+def safety_tests():
+    """verify runs only project tools, and the allow hook passes only a plain verify call."""
+    hooks = os.path.join(ROOT, "plugin", "core", "hooks")
+    out = []
+    for command in ("rm -rf x", "ls; ls", "npm run x && rm y", "$(whoami)"):
+        run = subprocess.run([sys.executable, os.path.join(hooks, "verify"), command], capture_output=True, text=True)
+        if run.returncode == 0 or "not run" not in run.stdout:
+            out.append("verify ran a command it must refuse: %s" % command)
+    env = dict(os.environ, CLAUDE_PLUGIN_ROOT=os.path.join(ROOT, "plugin"))
+    script = os.path.join(hooks, "verify")
+    for command, allowed in (('python3 "%s" "npm run lint"' % script, True),
+                             ('python3 "%s" "npm run lint"; rm -rf x' % script, False),
+                             ("python3 /tmp/verify", False), ("npm run lint", False)):
+        data = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+        run = subprocess.run([sys.executable, os.path.join(hooks, "allow-own-read")], input=data,
+                             capture_output=True, text=True, env=env)
+        if ("allow" in run.stdout) != allowed:
+            out.append("allow hook %s: %s" % ("missed" if allowed else "allowed", command))
     return out
 
 
@@ -120,6 +142,8 @@ def main():
         notes.append("denylist: %d words from %s" % (len(words), os.path.basename(args.denylist)))
     else:
         notes.append("WARNING: no denylist file (%s); company/project-name scan skipped" % args.denylist)
+
+    problems += safety_tests()
 
     for n in notes:
         print("note:", n)

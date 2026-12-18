@@ -8,7 +8,7 @@ Rules for every change: public-safe (no company, customer, project, repo, module
 ```
 plugin/.claude-plugin/plugin.json   manifest: version, skills dirs, agent files, hooks file (add every new dir/file here)
 plugin/core/rules/core.md           always-on core (compact); core-detail.md = the rest; lanes.md = delegation (main session only)
-plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
+plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, verify (runs the kit commands for the flow), lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
 plugin/core/types/                  state contract of the panel
 plugin/core/agents/                 builder, code-reviewer, security-reviewer, qa-tester (listed one by one in plugin.json)
 plugin/core/skills/                 feature, review, onboard (dispatch to the pack), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit
@@ -40,6 +40,7 @@ Numbers from real sessions, not instructions. Under 10 sessions: say so and chan
 | `BUILDER_UPGRADED` | `core/agents/builder.md` (brief, model), the standard's `CONTRACT.md` |
 | `CHECK_BLOCKS` | which check fires: `CONTRACT.md`, sample, `check_module.py` |
 | `CORRECTIONS` | ask for the `/canon:kit lessons` list, then treat each as a feedback block |
+| `REVIEW_SKIPPED`, `VERIFY_UNUSED` | steps 4-5 of the flow in `core/rules/lanes.md` |
 | `SCOUT_LONG_PROMPT` | `core/agents/scout.md` reading rules |
 | `COSTLY_LEADER` | user choice of model, not a plugin bug; check the docs say Sonnet is the default |
 

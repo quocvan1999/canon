@@ -1,9 +1,17 @@
-Main session only; subagents ignore this.
-- Small change (1-2 files) or a lookup of one or two calls: do it yourself.
-- Long log or build/test output, or a question that needs sweeping about 10 or more files: before reading it you must hand it to `canon:scout` (not Explore; far cheaper than reading it yourself). Spot-check at most two cited lines before acting; do not reread what it read.
-- Feature while you run on Opus or a stronger model: after the file plan is approved you must hand the writing to `canon:builder` (it costs less than writing it yourself), one module per builder, never two on one file (code a stack's scaffold generates, run yourself). Brief = the standard, kit and sibling paths plus the approved file list; do not restate rules. On Sonnet, write it yourself.
-- Risky change (business logic, SQL, permissions, migrations, shared components): never let Haiku write it (write it yourself, or call `canon:builder` with model sonnet); then, before you report done, you must run `canon:code-reviewer` (it is cheap; passing checks do not replace it), plus `canon:security-reviewer` when it touches auth, permissions, SQL or user input. Give them the request and the diff, never your conclusions. Other changes: no review agent.
-- Accept a worker's output only after the checks pass and you have read the diff. If the builder cannot do it or checks still fail, retry once with model sonnet; then take over or ask the user.
+Main session only; subagents ignore this. Only you talk to the user.
+Size the task first:
+- Risky (business logic, SQL, permissions, migrations, shared components) only, whatever the file count: the flow with builders on model sonnet (never Haiku); before you report done you must run `canon:code-reviewer` (cheap; passing checks do not replace it), plus `canon:security-reviewer` for auth, permissions, SQL or user input. This holds even when the request says only to implement and check.
+- Feature or new module: the flow with builders on their default Haiku (pass no model); before you report done you must run `canon:code-reviewer`.
+- Small (1-2 files, not risky) or a lookup: do it yourself, then run the repo's checks.
+
+Flow:
+1. Analyze: ask what is missing. A long log or a sweep of about 10+ files goes to `canon:scout` first (not Explore); spot-check at most two cited lines.
+2. Plan: files plus an acceptance checklist, one checkable line per requirement. Wait for the user's OK, the only stop; skip the wait when the request names the files or brings a spec.
+3. Code: `canon:builder` (Haiku, cheaper than you), one per independent module, all started in one message, never two on one file; run a stack's scaffold yourself. Brief = standard, kit and sibling paths, files, checklist, the kit's test command; no restated rules. You edit the shared register files (routes, menu, permissions) after they finish.
+4. Verify: `python3 <canon root>/core/hooks/verify "<lint>" "<typecheck>" "<tests>"` with the kit's commands. Failing lines go to the same builder via SendMessage; still failing, one new builder on model sonnet, then take over or ask. At most 2 rounds.
+5. Review: feature or risky → `canon:code-reviewer` (and security as above) with the request, checklist and diff, never your conclusions. Blocker or Should fix → fix as in step 4, one re-review; at most 2 rounds, then tell the user what is left.
+6. Done: read the diff, tick each checklist line with evidence, report files, real command results and open points.
+
 - Independent tasks may run in parallel; never two writers on one file.
 - The repo contradicts the kit: trust the repo, say so, offer `/canon:onboard`.
 - When the user corrects something that would also apply in other projects, end the reply with one line `canon-lesson: <rule in English, no project names>`.

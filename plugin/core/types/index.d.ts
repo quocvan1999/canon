@@ -11,7 +11,12 @@ export type PanelCall = {
 
 export type PanelAgent = { id: string; type: string; model: string; isDone: boolean; startedAt: number
   /** The task it was given, and how it ran. */
-  task: string; ms?: number; calls: number; doing: string }
+  task: string; ms?: number; calls: number; doing: string
+  /** The size of its latest request and reply. */
+  tokens?: number }
+
+/** Work that keeps running after a turn: a shell command, a monitor, a workflow. */
+export type PanelBackground = { id: string; type: string; label: string; startedAt: number }
 
 export type PanelView = {
   head: string
@@ -46,9 +51,10 @@ export type PanelView = {
   edited: string[]
   codeReviewed: boolean
   securityReviewed: boolean
-  warns: { upgraded?: string; scoutLong?: string; leader?: string }
+  warns: { scoutLong?: string; leader?: string }
   calls: PanelCall[]
   agents: PanelAgent[]
+  background: PanelBackground[]
 }
 
 declare module 'claude-code' {
