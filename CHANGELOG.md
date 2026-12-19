@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0 — 2026-12-19
+- New `be` stack for .NET APIs: stored-procedure-first standard, sample module, CRUD scaffold and checks.
+- New `/canon:assistant` command for a .NET AI assistant: rules, sample tool and checks.
+- `verify` can run `dotnet build` and `dotnet test`.
+
 ## 2.5.0 — 2026-12-18
 - New /canon:codex skill: writes a self-contained prompt for Codex from the plan agreed in chat, then reviews Codex's uncommitted result against the same checklist and writes a fix prompt if needed.
 - Working lanes: no file is changed and no builder starts until the user gives a go-ahead; questions and ideas are discussion first.

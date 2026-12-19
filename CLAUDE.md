@@ -11,14 +11,14 @@ plugin/core/rules/core.md           always-on core (compact); core-detail.md = t
 plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, verify (runs the kit commands for the flow), lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
 plugin/core/types/                  state contract of the panel
 plugin/core/agents/                 builder, code-reviewer, security-reviewer, qa-tester (listed one by one in plugin.json)
-plugin/core/skills/                 feature, review, onboard (dispatch to the pack), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit
+plugin/core/skills/                 feature, review, onboard (dispatch to the pack), assistant (be only; rules and sample in packs/be/assistant/), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit
 plugin/packs/<stack>/               pack.json (detection); rules.md (+ rules-detail.md), feature.md, review.md, onboard.md, kit-format.md
 plugin/packs/<stack>/templates/standard-module/CURRENT         names the current version
 plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, registration/, src/ (the sample)
 tools/                              check.py (scans), build-docs.py (docs/index.html), release.py, bench/ (fixed tasks: cost + checks)
 .claude/skills/canon-release/     /canon-release
 ```
-Stacks: `web` is built. `be`, `flutter`, `android` hold only `pack.json` and a README until built.
+Stacks: `web` and `be` (.NET) are built. `flutter`, `android` hold only `pack.json` and a README until built.
 
 ## How it fits together
 - session-start detects stacks from each `pack.json`, injects `core.md` + `lanes.md` (main session) + `packs/<stack>/rules.md` + the repo's kit + lessons, and lists detail files by path. A stack without `rules.md` is reported as "no rules yet".

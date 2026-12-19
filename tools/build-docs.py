@@ -70,6 +70,7 @@ AUTO = "<strong>tự chạy</strong>"
 
 SKILL_VI = {
     "feature": "làm màn hình, module hoặc API mới theo chuẩn của stack, đưa kế hoạch file và chờ duyệt",
+    "assistant": "phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat)",
     "review": "review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)",
     "onboard": "quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)",
     "kit": "xem, xuất, nhập kit và bài học trên máy; xóa một bài học",
@@ -161,7 +162,7 @@ claude plugin install canon@canon</code></pre>
 <h3>Bước 3. Tạo kit (mỗi dự án một lần)</h3>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
-<p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện chỉ dự án <strong>React</strong> có kit; stack khác bỏ qua bước này.</p>
+<p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong> và <strong>.NET</strong> có kit; stack khác bỏ qua bước này.</p>
 <p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon {version} | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
@@ -205,7 +206,7 @@ claude plugin install canon@canon</code></pre>
 <details><summary>Những gì tự chạy</summary>
 <ul>
 <li><strong>Quy tắc:</strong> đầu phiên canon nạp quy tắc, kit và các bài học đã lưu.</li>
-<li><strong>Kiểm tra code (React):</strong> khi Claude làm xong, script soát module vừa sửa và bắt Claude sửa lỗi.</li>
+<li><strong>Kiểm tra code (React, .NET):</strong> khi Claude làm xong, script soát module vừa sửa và bắt Claude sửa lỗi.</li>
 <li><strong>Bảo vệ:</strong> chặn đọc file bí mật (<code>.env</code>, khóa…). Hỏi bạn trước khi push, deploy, ghi database, hoặc chạy lệnh có thể làm mất code. Đây không phải rào chắn tuyệt đối.</li>
 <li><strong>Bài học:</strong> khi bạn sửa lỗi đúng cho mọi dự án, canon nhớ lại trên máy này.</li>
 </ul>
@@ -218,7 +219,7 @@ claude plugin install canon@canon</code></pre>
 </ul>
 </details>
 <details><summary>Stack được hỗ trợ</summary>
-<p><strong>React:</strong> đầy đủ (module mẫu, sinh code, kit, kiểm tra). <strong>.NET, Flutter, Android:</strong> mới có quy tắc chung và bảo vệ.</p>
+<p><strong>React:</strong> đầy đủ (module mẫu, sinh code, kit, kiểm tra). <strong>.NET:</strong> đầy đủ (module mẫu kèm export/import/duyệt, sinh code, kit, kiểm tra). <strong>Flutter, Android:</strong> mới có quy tắc chung và bảo vệ.</p>
 </details>
 <details><summary>Cập nhật thủ công, gỡ cài đặt</summary>
 <p>Cập nhật:</p>

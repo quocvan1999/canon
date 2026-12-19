@@ -9,8 +9,8 @@ disable-model-invocation: true
 Give the user this overview in chat, in their language, in under 25 lines. Read nothing else.
 
 ## What canon does
-- **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
-- **Check hook (web):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
+- **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web, be), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
+- **Check hook (web, be):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
 - **Guard hook:** blocks reading secret files (`.env*`, key stores); asks before any push, publish, deploy, database write, destructive git or `rm -rf`.
 - **Flow:** you talk to Claude; it analyzes and asks, then shows the plan and a checklist (your one OK), `canon:builder` writes (Haiku, in parallel per module), a verify script runs lint, typecheck and tests, failures go back to the builder, `canon:code-reviewer` reviews, and Claude reports each checklist line. Small changes skip the flow; risky ones use Sonnet builders and a security review; long logs go to `canon:scout`.
 - **Lessons:** a correction that holds for other projects is saved on this machine and loaded in later sessions.
@@ -19,6 +19,7 @@ Give the user this overview in chat, in their language, in under 25 lines. Read 
 Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only when the user types it):
 - `/canon:feature <what>` (auto): build from the stack's standard, with a file plan first. To be sure it is used, type it.
 - `/canon:debug-systematically` (auto): root-cause debugging for errors, failing tests or a fix that did not work.
+- `/canon:assistant <what>` (auto): the AI assistant of a .NET backend (tools, library, chat failures).
 - `/canon:review` (manual): review the uncommitted changes (read-only).
 - `/canon:onboard` (manual): create or update the repo's kit, preview first.
 - `/canon:kit [list|export|import|lessons|forget]` (manual): local kits and lessons; moving to a new machine.
@@ -29,7 +30,7 @@ Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only 
 - `/canon:safe-git-commit` (manual): commit only the task's files; never push.
 - `/canon:guide` (manual): this overview.
 
-Only `web` has a standard so far; `be`, `flutter` and `android` use the core rules and the guard.
+Only `web` and `be` have a standard so far; `flutter` and `android` use the core rules and the guard.
 
 ## Subagents
 `canon:builder`, `canon:scout` (cheap search and log reading), `canon:code-reviewer` (review and real checks), `canon:security-reviewer`, `canon:qa-tester`. To call one, name it in the request.

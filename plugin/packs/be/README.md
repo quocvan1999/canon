@@ -1,3 +1,8 @@
 # be
 
-Not built yet. Rules, skills, a standard module and onboarding for this stack are built on the developer side and arrive in a later canon release. Until then session start reports "no rules yet" for it; the core rules and the guard hook still apply.
+Backend (.NET) pack: ASP.NET Core (SQL Server) APIs with a Unit of Work where every read and write is a stored procedure.
+
+- `rules.md` / `rules-detail.md`: the rules injected at session start (compact) and read on demand (detail).
+- `assistant/`: rules and sample tool used by `/canon:assistant`.
+- `feature.md`, `review.md`, `onboard.md`, `kit-format.md`: used by `/canon:feature`, `/canon:review`, `/canon:onboard` and the kit.
+- `templates/standard-module/`: the compiled sample feature (`CURRENT` names the version), its contract, block list, slot map, registration snippets and `check_module.py`.
