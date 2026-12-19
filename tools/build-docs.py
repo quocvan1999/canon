@@ -70,7 +70,7 @@ AUTO = "<strong>tự chạy</strong>"
 
 SKILL_VI = {
     "feature": "làm màn hình, module hoặc API mới theo chuẩn của stack, đưa kế hoạch file và chờ duyệt",
-    "assistant": "phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat)",
+    "assistant": "phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat, test chất lượng)",
     "review": "review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)",
     "onboard": "quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)",
     "kit": "xem, xuất, nhập kit và bài học trên máy; xóa một bài học",

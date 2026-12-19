@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 — 2026-12-19
+- Web UI test step in the flow: after the checks pass, the checklist is run in the browser, failures are fixed and each case is reported.
+- /canon:assistant can test an assistant's answer quality with a fixed question set and a runner script, with a report after every run.
+
 ## 2.6.0 — 2026-12-19
 - New `be` stack for .NET APIs: stored-procedure-first standard, sample module, CRUD scaffold and checks.
 - New `/canon:assistant` command for a .NET AI assistant: rules, sample tool and checks.

@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.6.0.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.7.0.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong> và <strong>.NET</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.6.0 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.7.0 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -77,7 +77,7 @@ claude plugin install canon@canon</code></pre>
 <table>
 <tr><td><strong>Skill</strong></td><td></td></tr>
 <tr><td><code>/canon:feature</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>làm màn hình, module hoặc API mới theo chuẩn của stack, đưa kế hoạch file và chờ duyệt</td></tr>
-<tr><td><code>/canon:assistant</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat)</td></tr>
+<tr><td><code>/canon:assistant</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat, test chất lượng)</td></tr>
 <tr><td><code>/canon:review</code> <span class="badge"><strong>phải gõ</strong></span></td><td>review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)</td></tr>
 <tr><td><code>/canon:onboard</code> <span class="badge"><strong>phải gõ</strong></span></td><td>quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)</td></tr>
 <tr><td><code>/canon:kit</code> <span class="badge"><strong>phải gõ</strong></span></td><td>xem, xuất, nhập kit và bài học trên máy; xóa một bài học</td></tr>
@@ -123,6 +123,11 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.7.0 — 2026-12-19</h3>
+<ul>
+<li>Web UI test step in the flow: after the checks pass, the checklist is run in the browser, failures are fixed and each case is reported.</li>
+<li>/canon:assistant can test an assistant&#x27;s answer quality with a fixed question set and a runner script, with a report after every run.</li>
+</ul>
 <h3>2.6.0 — 2026-12-19</h3>
 <ul>
 <li>New <code>be</code> stack for .NET APIs: stored-procedure-first standard, sample module, CRUD scaffold and checks.</li>

@@ -57,7 +57,7 @@ canon/
 └── plugin/
     ├── .claude-plugin/plugin.json    manifest: version, danh sách skills/agents, hooks
     ├── core/
-    │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính)
+    │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính); ui-test.md = test giao diện web
     │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, verify, lesson, panel.tsx (+ test)
     │   ├── agents/                   builder, scout, code-reviewer, security-reviewer, qa-tester
     │   └── skills/                   feature, debug-systematically (tự chạy); review, onboard, kit (+ kit.py),
