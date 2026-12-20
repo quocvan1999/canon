@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0 — 2026-12-20
+- `/canon:codex test <what>` prepares approved test cases as a prompt for the Codex app; `/canon:codex test review` checks its report and finds the cause of failures.
+- User guide: how to use the test, Codex and assistant commands, and how a feature is built step by step.
+
 ## 2.8.0 — 2026-12-20
 - New /canon:test skill: tests a running web screen, API, iOS or Android app against its docs; asks for what is missing, waits for case approval and reports pass/fail.
 

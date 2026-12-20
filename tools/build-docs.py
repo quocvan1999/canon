@@ -78,7 +78,7 @@ SKILL_VI = {
     "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
     "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
     "feedback": "tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue",
-    "codex": "viết prompt đầy đủ để giao việc cho Codex; xong gõ review để kiểm lại kết quả theo checklist và sinh prompt sửa nếu cần",
+    "codex": "viết prompt đầy đủ để giao việc cho Codex; xong gõ review để kiểm lại kết quả theo checklist và sinh prompt sửa nếu cần; gõ test để soạn case cho Codex chạy, test review để đọc báo cáo",
     "panel": "mở hoặc đóng bảng theo dõi trực tiếp (tự mở mỗi phiên)",
     "usage": "xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)",
     "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",
@@ -171,12 +171,26 @@ claude plugin install canon@canon</code></pre>
 <table>
 <tr><td><strong>Bạn muốn</strong></td><td><strong>Làm gì</strong></td></tr>
 <tr><td>Làm màn hình, API, tính năng mới</td><td><code>/canon:feature danh sách sản phẩm có lọc và thêm/sửa</code><br>Claude đưa danh sách file → bạn duyệt → nó viết và kiểm tra.</td></tr>
+<tr><td>Test tính năng đang chạy</td><td><code>/canon:test màn hình sản phẩm, theo spec docs/products.md</code><br>Claude hỏi thông tin còn thiếu → bạn duyệt test case → nó chạy và báo pass/fail.</td></tr>
+<tr><td>Nhờ Codex viết hoặc test</td><td><code>/canon:codex việc cần làm</code> → dán prompt vào Codex → <code>/canon:codex review</code><br><code>/canon:codex test việc cần test</code> → dán vào app Codex → <code>/canon:codex test review</code><br>Đỡ token Claude vì Codex làm phần nặng.</td></tr>
+<tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:assistant thêm tool tra cứu sản phẩm</code></td></tr>
 <tr><td>Sửa nhỏ</td><td>Chỉ cần nói yêu cầu.</td></tr>
 <tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:debug-systematically</code></td></tr>
 <tr><td>Review trước khi commit</td><td><code>/canon:review</code></td></tr>
 <tr><td>Commit</td><td><code>/canon:safe-git-commit</code> (không push)</td></tr>
 <tr><td>Quên lệnh</td><td><code>/canon:guide</code></td></tr>
 </table>
+<h3>Claude làm một tính năng thế nào</h3>
+<ol>
+<li><strong>Bàn trước, làm sau:</strong> câu hỏi hay ý tưởng thì Claude chỉ phân tích và đề xuất; bạn đồng ý (ví dụ "làm đi") thì mới sửa file.</li>
+<li><strong>Kế hoạch:</strong> danh sách file và checklist, mỗi yêu cầu một dòng.</li>
+<li><strong>Viết:</strong> agent <code>builder</code> viết, các module độc lập chạy song song.</li>
+<li><strong>Kiểm tra:</strong> chạy lint, typecheck và test của dự án; đổi giao diện web thì thử trên trình duyệt.</li>
+<li><strong>Review:</strong> tính năng mới hoặc việc rủi ro thì agent review soát lại.</li>
+<li><strong>Báo cáo:</strong> đánh dấu từng dòng checklist kèm bằng chứng và kết quả lệnh thật.</li>
+</ol>
+<p>Việc nhỏ (1-2 file, không rủi ro) Claude tự làm rồi kiểm tra.</p>
+
 <h3>Đỡ tốn chi phí</h3>
 <ul>
 <li>Việc thường ngày chọn <strong>Sonnet</strong> (<code>/model</code>). Việc khó hoặc rủi ro chọn <strong>Opus</strong>.</li>
