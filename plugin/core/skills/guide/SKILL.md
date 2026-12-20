@@ -20,6 +20,7 @@ Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only 
 - `/canon:feature <what>` (auto): build from the stack's standard, with a file plan first. To be sure it is used, type it.
 - `/canon:debug-systematically` (auto): root-cause debugging for errors, failing tests or a fix that did not work.
 - `/canon:assistant <what>` (auto): the AI assistant of a .NET backend (tools, library, chat failures).
+- `/canon:test [what] [doc]` (auto): test a running web screen, API or iOS/Android app against its docs; asks for what is missing, cases approved first.
 - `/canon:review` (manual): review the uncommitted changes (read-only).
 - `/canon:onboard` (manual): create or update the repo's kit, preview first.
 - `/canon:kit [list|export|import|lessons|forget]` (manual): local kits and lessons; moving to a new machine.

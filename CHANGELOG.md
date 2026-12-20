@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.8.0 — 2026-12-20
+- New /canon:test skill: tests a running web screen, API, iOS or Android app against its docs; asks for what is missing, waits for case approval and reports pass/fail.
+
 ## 2.7.0 — 2026-12-19
 - Web UI test step in the flow: after the checks pass, the checklist is run in the browser, failures are fixed and each case is reported.
 - /canon:assistant can test an assistant's answer quality with a fixed question set and a runner script, with a report after every run.

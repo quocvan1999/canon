@@ -60,8 +60,8 @@ canon/
     │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính); ui-test.md = test giao diện web
     │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, verify, lesson, panel.tsx (+ test)
     │   ├── agents/                   builder, scout, code-reviewer, security-reviewer, qa-tester
-    │   └── skills/                   feature, debug-systematically (tự chạy); review, onboard, kit (+ kit.py),
-    │                                 feedback, guide, usage (+ usage.py, effect.py), safe-git-commit (phải gõ)
+    │   └── skills/                   feature, assistant, debug-systematically, test (tự chạy); review, onboard, kit (+ kit.py),
+    │                                 feedback, guide, usage (+ usage.py, effect.py), codex, panel, safe-git-commit (phải gõ)
     └── packs/<stack>/                pack.json (cách nhận diện); web còn có rules.md, rules-detail.md,
                                       feature.md, review.md, onboard.md, kit-format.md, templates/standard-module/
 ```
@@ -116,7 +116,7 @@ Ngoài ra Claude Code giới hạn `additionalContext` của hook ở 10.000 ký
 **Skill tự chạy và phải gõ**
 - Có `disable-model-invocation: true` trong frontmatter = **phải gõ** (chỉ chạy khi người dùng gõ lệnh).
 - Không có dòng đó = **tự chạy** (Claude có thể tự chọn).
-- Hiện tự chạy: `feature`, `debug-systematically`. Phải gõ: `review`, `onboard`, `kit`, `feedback`, `guide`, `usage`, `safe-git-commit`.
+- Hiện tự chạy: `feature`, `assistant`, `debug-systematically`, `test`. Phải gõ: `review`, `onboard`, `kit`, `feedback`, `guide`, `usage`, `codex`, `panel`, `safe-git-commit`.
 - Đổi nhãn này thì cập nhật bảng trong guide (`tools/build-docs.py`) và `plugin/core/skills/guide/SKILL.md`.
 
 **Bẫy thường gặp**
