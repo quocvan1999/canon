@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.0 — 2026-12-20
+- Working files (plans, cases, reports, prompts) are saved to a user-set docs dir: /canon:kit docs <path>
+- The codex, test and assistant test flows save their files there instead of the repo or /tmp
+
 ## 2.9.0 — 2026-12-20
 - `/canon:codex test <what>` prepares approved test cases as a prompt for the Codex app; `/canon:codex test review` checks its report and finds the cause of failures.
 - User guide: how to use the test, Codex and assistant commands, and how a feature is built step by step.

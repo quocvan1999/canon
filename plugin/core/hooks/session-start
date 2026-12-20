@@ -116,6 +116,26 @@ def read(path):
         return f.read().strip()
 
 
+def docs_line(ask, repo_dir):
+    """The user's folder for working files; `ask` adds the one-time question while unset."""
+    if not DATA:
+        return ""
+    try:
+        value = read(os.path.join(DATA, "docs-dir"))
+    except OSError:
+        value = ""
+    if value:
+        if value == "off":
+            return ""
+        remote = normalize_remote(git(repo_dir, "remote", "get-url", "origin"))
+        return "\ndocs dir: %s\ndocs repo: %s" % (value, os.path.basename(remote or repo_dir))
+    if not ask:
+        return ""
+    return ('\ndocs dir: not set. Before the first working file, ask once for a folder, then run '
+            'python3 "%s" --data "%s" docs "<path>" (declined: docs off)'
+            % (os.path.join(ROOT, "core", "skills", "kit", "kit.py"), DATA))
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -159,6 +179,7 @@ def main():
         ", ".join("%s/%s" % (s, r) for s, r, _ in kits)
         or ("none (offer the user /canon:onboard)" if any(os.path.isfile(os.path.join(ROOT, "packs", s, "onboard.md")) for s in stacks) else "none"),
     )
+    head += docs_line(payload.get("hook_event_name") != "SubagentStart", repo_dir)
     details = ["core/rules/core-detail.md"] + [
         "packs/%s/rules-detail.md" % s
         for s in stacks

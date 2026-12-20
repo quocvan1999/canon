@@ -10,5 +10,3 @@
 - **Screens:** `useQueryParams` only in `use<Entity>Params`; dialogs open via URL params and `ParamModal`; static columns with row number `index + 1`; `onClose` inside `onSuccess`.
 - **Bans:** `memo`, `displayName`, comments, error parsers, retries, wrapper hooks/utils, `any`/`unknown`, tests, `isLoading || isFetching`.
 - No sample for it → ask. Legacy module → keep its style.
-
-Details by topic (read what you touch): `packs/web/rules-detail.md`.

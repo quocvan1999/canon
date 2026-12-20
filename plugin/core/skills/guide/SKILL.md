@@ -23,7 +23,7 @@ Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only 
 - `/canon:test [what] [doc]` (auto): test a running web screen, API or iOS/Android app against its docs; asks for what is missing, cases approved first.
 - `/canon:review` (manual): review the uncommitted changes (read-only).
 - `/canon:onboard` (manual): create or update the repo's kit, preview first.
-- `/canon:kit [list|export|import|lessons|forget]` (manual): local kits and lessons; moving to a new machine.
+- `/canon:kit [list|export|import|lessons|forget|docs]` (manual): local kits and lessons; moving to a new machine; `docs <path>` sets where plans, cases, reports and prompts are saved (`docs off` to stop).
 - `/canon:feedback [stack] <what went wrong>` (manual): sanitized block; filed as a GitHub Issue only after you approve.
 - `/canon:usage [--all] [--days N]` (manual): tokens, cost and a canon effect report you can send back to improve the plugin.
 - `/canon:codex <what>|review|test <what>|test review` (manual): write a prompt for Codex to do the work or run the test cases, then review its result.

@@ -9,5 +9,3 @@
 - **Layout:** `<Entity>Controller` (`partial`, only `return Ok(...)`, `{id}` never `{id:guid}`), `I<Entity>Service`, service `Base`+`Crud`, DTOs, one SQL script, then register (DI, permission code). Each file <=1.5x its sample, <=300 lines.
 - **Bans:** `=>` members, caching, `Task.FromResult`, `[Required]`/`[MaxLength]`, custom exceptions, edits to `AppException`, `ErrorHandlerMiddleware`, `JwtMiddleware`, `BaseService`, new packages, hard-coded permissions, roles, options, statuses, thresholds, hosts or keys (technical values: named `const`), reading `appsettings*.json`.
 - Assistant/AI work: `/canon:assistant`. No sample (PDF, upload, anonymous route, job) → ask; legacy → keep its style.
-
-Details by topic: `packs/be/rules-detail.md`.

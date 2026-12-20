@@ -20,7 +20,7 @@ Read what the input, chat, kit and repo already answer, then ask for all that is
 - **Data:** what may be created, changed or deleted.
 
 ## 2. Cases
-A table: id, case, steps or request, expected result, source (doc line). Cover, only where they apply: main path, validation, error, empty state, permission, boundary values. Where doc and code disagree, list it as a question. **Wait for the user's OK.**
+A table: id, case, steps or request, expected result, source (doc line). Cover, only where they apply: main path, validation, error, empty state, permission, boundary values. Where doc and code disagree, list it as a question. With a docs dir, save it as `cases.md` in the task folder. **Wait for the user's OK.**
 
 ## 3. Run
 Read only the file for each target:
@@ -29,7 +29,7 @@ Read only the file for each target:
 - iOS or Android: `${CLAUDE_PLUGIN_ROOT}/core/skills/test/mobile.md`
 
 ## 4. Report
-One table: case, pass / fail / untested, evidence (output, response, screen text). Then per failure: how to reproduce, expected vs actual, likely cause (file:line if found). Report after every run. No tool, app or access → those cases are **untested**, never pass.
+One table: case, pass / fail / untested, evidence (output, response, screen text). Then per failure: how to reproduce, expected vs actual, likely cause (file:line if found). Report after every run; with a docs dir, also save it as `report-<hhmm>.md` there. No tool, app or access → those cases are **untested**, never pass.
 Fix nothing unless the user says so; after a fix, rerun the failed cases.
 
 ## Always

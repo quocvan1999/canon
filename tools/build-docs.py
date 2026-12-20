@@ -74,7 +74,7 @@ SKILL_VI = {
     "test": "test tính năng đang chạy (web, API, iOS, Android) theo tài liệu: hỏi thông tin còn thiếu, chờ duyệt test case, chạy rồi báo pass/fail",
     "review": "review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)",
     "onboard": "quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)",
-    "kit": "xem, xuất, nhập kit và bài học trên máy; xóa một bài học",
+    "kit": "xem, xuất, nhập kit và bài học trên máy; xóa một bài học; khai báo thư mục lưu tài liệu (docs)",
     "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
     "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
     "feedback": "tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue",
@@ -173,6 +173,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td>Làm màn hình, API, tính năng mới</td><td><code>/canon:feature danh sách sản phẩm có lọc và thêm/sửa</code><br>Claude đưa danh sách file → bạn duyệt → nó viết và kiểm tra.</td></tr>
 <tr><td>Test tính năng đang chạy</td><td><code>/canon:test màn hình sản phẩm, theo spec docs/products.md</code><br>Claude hỏi thông tin còn thiếu → bạn duyệt test case → nó chạy và báo pass/fail.</td></tr>
 <tr><td>Nhờ Codex viết hoặc test</td><td><code>/canon:codex việc cần làm</code> → dán prompt vào Codex → <code>/canon:codex review</code><br><code>/canon:codex test việc cần test</code> → dán vào app Codex → <code>/canon:codex test review</code><br>Đỡ token Claude vì Codex làm phần nặng.</td></tr>
+<tr><td>Lưu kế hoạch, test case, báo cáo, prompt ngoài source</td><td><code>/canon:kit docs /đường/dẫn/thư/mục</code> (một lần; đổi bằng cách gõ lại, tắt bằng <code>docs off</code>)<br>File nằm ở <code>thư mục/tên repo/năm/tháng/ngày_công-việc/</code>.</td></tr>
 <tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:assistant thêm tool tra cứu sản phẩm</code></td></tr>
 <tr><td>Sửa nhỏ</td><td>Chỉ cần nói yêu cầu.</td></tr>
 <tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:debug-systematically</code></td></tr>

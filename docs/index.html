@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.9.0.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.10.0.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong> và <strong>.NET</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.9.0 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.10.0 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -50,6 +50,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td>Làm màn hình, API, tính năng mới</td><td><code>/canon:feature danh sách sản phẩm có lọc và thêm/sửa</code><br>Claude đưa danh sách file → bạn duyệt → nó viết và kiểm tra.</td></tr>
 <tr><td>Test tính năng đang chạy</td><td><code>/canon:test màn hình sản phẩm, theo spec docs/products.md</code><br>Claude hỏi thông tin còn thiếu → bạn duyệt test case → nó chạy và báo pass/fail.</td></tr>
 <tr><td>Nhờ Codex viết hoặc test</td><td><code>/canon:codex việc cần làm</code> → dán prompt vào Codex → <code>/canon:codex review</code><br><code>/canon:codex test việc cần test</code> → dán vào app Codex → <code>/canon:codex test review</code><br>Đỡ token Claude vì Codex làm phần nặng.</td></tr>
+<tr><td>Lưu kế hoạch, test case, báo cáo, prompt ngoài source</td><td><code>/canon:kit docs /đường/dẫn/thư/mục</code> (một lần; đổi bằng cách gõ lại, tắt bằng <code>docs off</code>)<br>File nằm ở <code>thư mục/tên repo/năm/tháng/ngày_công-việc/</code>.</td></tr>
 <tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:assistant thêm tool tra cứu sản phẩm</code></td></tr>
 <tr><td>Sửa nhỏ</td><td>Chỉ cần nói yêu cầu.</td></tr>
 <tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:debug-systematically</code></td></tr>
@@ -95,7 +96,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td><code>/canon:test</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>test tính năng đang chạy (web, API, iOS, Android) theo tài liệu: hỏi thông tin còn thiếu, chờ duyệt test case, chạy rồi báo pass/fail</td></tr>
 <tr><td><code>/canon:review</code> <span class="badge"><strong>phải gõ</strong></span></td><td>review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)</td></tr>
 <tr><td><code>/canon:onboard</code> <span class="badge"><strong>phải gõ</strong></span></td><td>quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)</td></tr>
-<tr><td><code>/canon:kit</code> <span class="badge"><strong>phải gõ</strong></span></td><td>xem, xuất, nhập kit và bài học trên máy; xóa một bài học</td></tr>
+<tr><td><code>/canon:kit</code> <span class="badge"><strong>phải gõ</strong></span></td><td>xem, xuất, nhập kit và bài học trên máy; xóa một bài học; khai báo thư mục lưu tài liệu (docs)</td></tr>
 <tr><td><code>/canon:debug-systematically</code> <span class="badge auto"><strong>tự chạy</strong></span></td><td>tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả</td></tr>
 <tr><td><code>/canon:safe-git-commit</code> <span class="badge"><strong>phải gõ</strong></span></td><td>stage và commit chỉ các file của việc đang làm, thông điệp gọn</td></tr>
 <tr><td><code>/canon:feedback</code> <span class="badge"><strong>phải gõ</strong></span></td><td>tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue</td></tr>
@@ -138,6 +139,11 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.10.0 — 2026-12-20</h3>
+<ul>
+<li>Working files (plans, cases, reports, prompts) are saved to a user-set docs dir: /canon:kit docs &lt;path&gt;</li>
+<li>The codex, test and assistant test flows save their files there instead of the repo or /tmp</li>
+</ul>
 <h3>2.9.0 — 2026-12-20</h3>
 <ul>
 <li><code>/canon:codex test &lt;what&gt;</code> prepares approved test cases as a prompt for the Codex app; <code>/canon:codex test review</code> checks its report and finds the cause of failures.</li>

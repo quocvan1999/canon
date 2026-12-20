@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local canon data: project kits and personal lessons. save, list, export, import, lessons, forget."""
+"""Local canon data: project kits and personal lessons. save, list, export, import, lessons, forget, docs."""
 import argparse
 import datetime
 import json
@@ -71,7 +71,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", default=os.environ.get("CLAUDE_PLUGIN_DATA", ""))
     p.add_argument("--force", action="store_true", help="import: overwrite kits that differ")
-    p.add_argument("command", choices=["save", "list", "export", "import", "lessons", "forget"])
+    p.add_argument("command", choices=["save", "list", "export", "import", "lessons", "forget", "docs"])
     p.add_argument("args", nargs="*")
     a = p.parse_args()
     data, args = a.data, a.args
@@ -134,6 +134,18 @@ def main():
             print("%d. %s" % (number, line[2:]))
         if not lessons(data):
             print("no lessons")
+    elif a.command == "docs":
+        target = os.path.join(data, "docs-dir")
+        value = " ".join(args).strip()
+        if value:
+            if value != "off":
+                value = os.path.expanduser(value)
+                if not os.path.isabs(value) or not value.isprintable():
+                    fail("docs <absolute path> | off")
+                value = os.path.normpath(value)
+                os.makedirs(value, exist_ok=True)
+            write(target, value + "\n")
+        print("docs dir: " + (read(target).strip() or "not set"))
     elif a.command == "forget":
         have = lessons(data)
         if len(args) != 1 or not args[0].isdigit() or not 0 < int(args[0]) <= len(have):

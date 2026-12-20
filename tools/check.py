@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", "node_modules"}
@@ -71,6 +72,49 @@ def safety_tests():
                              capture_output=True, text=True, env=env)
         if ("allow" in run.stdout) != allowed:
             out.append("allow hook %s: %s" % ("missed" if allowed else "allowed", command))
+    return out
+
+
+def docs_dir_tests():
+    """session-start in each docs dir state, and guard stays out of the way inside the docs dir."""
+    base = os.path.join(ROOT, "plugin")
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        data, docs = os.path.join(tmp, "data"), os.path.join(tmp, "my docs")
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=base, CLAUDE_PLUGIN_DATA=data, CLAUDE_PROJECT_DIR=tmp)
+
+        def hook(name, payload):
+            return subprocess.run([sys.executable, os.path.join(base, "core", "hooks", name)], input=json.dumps(payload),
+                                  capture_output=True, text=True, env=env).stdout
+
+        def expect(state, event, wanted):
+            text = hook("session-start", {"hook_event_name": event})
+            text = json.loads(text)["hookSpecificOutput"]["additionalContext"] if text else ""
+            found = next((l for l in text.splitlines() if l.startswith("docs dir:")), "")
+            if not (found.startswith(wanted) if wanted else not found):
+                out.append("session-start docs dir line wrong: %s, %s" % (state, event))
+
+        def set_docs(value):
+            return subprocess.run([sys.executable, os.path.join(base, "core", "skills", "kit", "kit.py"),
+                                   "--data", data, "docs", value], capture_output=True, text=True).returncode
+
+        expect("unset", "SessionStart", "docs dir: not set")
+        expect("unset", "SubagentStart", "")
+        if set_docs("relative/path") == 0 or set_docs(docs + "\nx") == 0:
+            out.append("kit docs accepted a relative path")
+        set_docs(docs)
+        for event in ("SessionStart", "SubagentStart"):
+            expect("set", event, "docs dir: " + docs)
+        if "docs repo: " + os.path.basename(tmp) not in hook("session-start", {}):
+            out.append("session-start docs repo line missing")
+        report = os.path.join(docs, "report.md")
+        calls = [(t, {"file_path": report}) for t in ("Read", "Write", "Edit")]
+        calls.append(("Bash", {"command": 'mkdir -p "%s" && cat "%s"' % (docs, report)}))
+        for tool, given in calls:
+            if hook("guard", {"tool_name": tool, "tool_input": given, "cwd": tmp}):
+                out.append("guard stops %s in the docs dir" % tool)
+        set_docs("off")
+        expect("off", "SessionStart", "")
     return out
 
 
@@ -144,6 +188,7 @@ def main():
         notes.append("WARNING: no denylist file (%s); company/project-name scan skipped" % args.denylist)
 
     problems += safety_tests()
+    problems += docs_dir_tests()
 
     for n in notes:
         print("note:", n)

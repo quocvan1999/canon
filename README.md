@@ -67,7 +67,7 @@ canon/
 ```
 
 - **Luôn bật** = được `session-start` chèn đầu phiên: `core.md`, `lanes.md` (chỉ phiên chính), `packs/<stack>/rules.md` của stack phát hiện được, kit của repo và bài học. `*-detail.md` chỉ được liệt kê đường dẫn và đọc khi cần.
-- Dữ liệu trên máy (`${CLAUDE_PLUGIN_DATA}`): `kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`, `scaffold.json` nếu cần), `lessons.md`, `touched/` (file đã sửa trong phiên). Kit khớp theo git remote; theo tên thư mục chỉ khi repo hoặc kit không có remote. Chỉ `kit.py` và hook ghi vào đây (công cụ Write bị Claude Code chặn).
+- Dữ liệu trên máy (`${CLAUDE_PLUGIN_DATA}`): `kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`, `scaffold.json` nếu cần), `lessons.md`, `docs-dir` (thư mục lưu tài liệu làm việc, đặt bằng `/canon:kit docs <đường dẫn>`, tắt bằng `docs off`), `touched/` (file đã sửa trong phiên). Kit khớp theo git remote; theo tên thư mục chỉ khi repo hoặc kit không có remote. Chỉ `kit.py` và hook ghi vào đây (công cụ Write bị Claude Code chặn).
 
 ## 3. Nhận và xử lý góp ý
 
