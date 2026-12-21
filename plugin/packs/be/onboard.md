@@ -33,7 +33,7 @@ Show, in the user's language: the detected stack and hosts, the slot table, regi
 ## 5. Write (after approval only)
 Do not use Write or Edit on the plugin data folder (Claude Code blocks it). Write one JSON file to a temp folder outside the repo, `{"rules.md": "...", "deviations.md": "...", "meta.json": {...}, "scaffold.json": {...}}`, then save the whole kit:
 ```bash
-python3 "<canon root>/core/skills/kit/kit.py" --data "<canon data>" save be <repo> <temp file>
+python3 "<canon root>/core/skills/setup/kit.py" --data "<canon data>" save be <repo> <temp file>
 ```
 - Idempotent: same repo → same folder; for an update, read the current files first and keep the user's manual edits unless the source changed; never duplicate sections. Set `createdAt` only on creation, `updatedAt` on every update.
 - No secrets, connection strings, real server URLs or copied code blocks in the kit.

@@ -10,15 +10,18 @@ Extends `core.md`; nothing here repeats it.
 
 ## Config and secrets
 - Reuse the repo's env/config helpers; never invent per-environment constants (LOCAL/DEV/PROD); local differences belong in the env/config file.
+- Never write a password, key or token into a file git tracks (appsettings, config, `.env`); use user-secrets or an environment variable, and say where it is set.
 - Need a non-secret value from a secret file? Ask the user, or read the `.example` file. Say "secret at file:line" instead of printing a value.
 
 ## Uncommitted work and destructive actions
 - Without the user's explicit request for that exact command on that file, do not run: `git checkout [<rev>] -- <file>`, `git checkout .`, `git restore`, `git reset <path>`, `git reset --hard`, `git clean`, `git stash`, `git switch --discard-changes`, `git show <rev>:<file> > <file>`, and do not overwrite a whole file from another copy.
 - To undo your own edit, remove only your own hunks (edit them back or `git apply -R` your own patch). "Revert line X" means edit line X only.
+- Agents (builders, Codex) run no git write command (`add`, `restore`, `checkout`, `switch`, `branch`, `commit`); only the main session may, and only when the user asked. Compare `git status` before and after a delegated job.
+- Ask the user for a branch name once; never invent one, and do not rename it afterwards unasked.
 - Ask first for: deleting files, `push --force`, `--no-verify`, dropping data, migrations or SQL against shared environments, pushing at all.
 
 ## Debugging and fixes
-- Find the root cause before fixing; never silence errors, swallow exceptions or weaken tests. Full workflow: skill `debug-systematically`.
+- Find the root cause before fixing; never silence errors, swallow exceptions or weaken tests. Full workflow: `/canon:check debug`.
 
 ## Corrections
 - When the user corrects you, apply it to the rest of the task. If the correction means a canon rule is wrong, say which rule and what it should say.

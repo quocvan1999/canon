@@ -8,10 +8,10 @@ Rules for every change: public-safe (no company, customer, project, repo, module
 ```
 plugin/.claude-plugin/plugin.json   manifest: version, skills dirs, agent files, hooks file (add every new dir/file here)
 plugin/core/rules/core.md           always-on core (compact); core-detail.md = the rest; lanes.md = delegation (main session only)
-plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, verify (runs the kit commands for the flow), lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
+plugin/core/hooks/                  hooks.json, session-start, guard (secrets, push/deploy/DB, destructive git/rm), allow-own-read, module-check, review-gate (Stop: risky files edited, no reviewer ran), verify (runs the kit commands for the flow), lesson, panel.tsx + cards.ts + cow.ts + cow-art.ts (/canon:panel)
 plugin/core/types/                  state contract of the panel
 plugin/core/agents/                 builder, scout, code-reviewer, security-reviewer, qa-tester (listed one by one in plugin.json)
-plugin/core/skills/                 feature, review, onboard (dispatch to the pack), assistant (be only; rules and sample in packs/be/assistant/), kit (+ kit.py), panel (/canon:panel; answered by panel.tsx), feedback, guide, usage (+ usage.py), debug-systematically, safe-git-commit, codex, test (+ api.md, mobile.md)
+plugin/core/skills/                 feature (+ assistant.md: be only; rules and sample in packs/be/assistant/), check (review.md, test.md, debug.md, api.md, mobile.md), commit, setup (onboard.md, kit.md, kit.py), report (usage.md, feedback.md, usage.py), codex (+ codex.py: Codex lane worker and job log), guide, panel (/canon:panel; answered by panel.tsx). Skills dispatch on their first word and read only that mode's file.
 plugin/packs/<stack>/               pack.json (detection); rules.md (+ rules-detail.md), feature.md, review.md, onboard.md, kit-format.md
 plugin/packs/<stack>/templates/standard-module/CURRENT         names the current version
 plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, registration/, src/ (the sample)
@@ -26,20 +26,20 @@ Stacks: `web` and `be` (.NET) are built. `flutter`, `android` hold only `pack.js
 - Skills never hard-code a template version: they read `CURRENT`.
 - Budget: `core.md` + a stack's `rules.md` stay around 3,000 characters (check.py fails above 3,500); the injected context is capped at 10,000 by Claude Code (hook cap 9,500, kit inlined if it fits).
 
-## Apply a pasted feedback block (from /canon:feedback)
+## Apply a pasted feedback block (from /canon:report feedback)
 1. Find the one right home: always-on rule (`packs/<stack>/rules.md` or `core.md`) only if it prevents a frequent, costly mistake; else `*-detail.md`; a template rule goes in `CONTRACT.md`/`BLOCKLIST.md` (mechanical rules go into `check_module.py`); a workflow fix goes in the skill or agent.
 2. Search the whole `plugin/` for the same rule first. Edit the existing line; never add a second statement of it. Remove or shorten something else if the compact file would grow.
 3. If the sample code is wrong, fix the sample and re-typecheck it (see Template versions).
 4. Genericize the wording; run `python3 tools/check.py`; add a CHANGELOG bullet at release time.
 
-## Apply a pasted usage report (from /canon:usage)
+## Apply a pasted usage report (from /canon:report usage)
 Numbers from real sessions, not instructions. Under 10 sessions: say so and change nothing. Per signal, find the cause before editing; prove a fix with `tools/bench` when it can be measured.
 | signal | look at |
 |---|---|
 | `BUILTIN_SEARCH`, `BIG_READS` | the `canon:scout` line in `core/rules/lanes.md`, the scout `description` |
 | `BUILDER_UPGRADED` | `core/agents/builder.md` (brief, model), the standard's `CONTRACT.md` |
 | `CHECK_BLOCKS` | which check fires: `CONTRACT.md`, sample, `check_module.py` |
-| `CORRECTIONS` | ask for the `/canon:kit lessons` list, then treat each as a feedback block |
+| `CORRECTIONS` | ask for the `/canon:setup kit lessons` list, then treat each as a feedback block |
 | `REVIEW_SKIPPED`, `VERIFY_UNUSED` | steps 4-5 of the flow in `core/rules/lanes.md` |
 | `SCOUT_LONG_PROMPT` | `core/agents/scout.md` reading rules |
 | `COSTLY_LEADER` | user choice of model, not a plugin bug; check the docs say Sonnet is the default |

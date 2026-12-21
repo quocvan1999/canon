@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 — 2026-12-21
+- Commands regrouped from 12 to 8: feature (any stack, includes the assistant), check (review, test, debug), commit, setup (onboard, kit, codex), report (usage, feedback), codex, guide, panel.
+- Add /codex to a request to run the work in Codex in the background (jobs, tokens and quota tracked; falls back to builders when Codex is missing, signed out or near its limit). /canon:report usage shows Codex quota.
+- Deep test with /codex: API runner plus Codex judging and root-cause search; evidence required for every case.
+- New Stop hook asks for a code review when risky files (SQL, permissions, auth, migrations) were edited without one; guard now catches secret paths hidden in shell variables.
+- New rules: no secrets in tracked files, no git writes by agents, ask once for a branch name.
+- UI test with /codex: Codex writes the cases, canon runs them in headless Chrome and keeps a screenshot, the visible text and failed requests for each case; `/canon:setup ui` installs the runner.
+
 ## 2.10.1 — 2026-12-21
 - /canon:codex test now has Codex drive the web UI in its own browser, visible to you, instead of calling the API
 

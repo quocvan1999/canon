@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Stop: block once when risky files were edited this session and no canon reviewer ran (lanes.md, risky tasks)."""
+import json
+import re
+import sys
+
+RISKY = re.compile(r"(?i)\.sql$|migration|permission|\bauth|authoriz|\brole|policy|jwt|middleware|security|secret")
+CODE = re.compile(r"(?i)\.(cs|ts|tsx|js|jsx|py|go|java|kt|dart|swift|sql|php|rb)$")
+SENSITIVE = re.compile(r"(?i)\.sql$|permission|\bauth|authoriz|jwt|middleware|security")
+LIMIT = 8
+
+
+def scan(path):
+    edited, reviewers = set(), set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                msg = (json.loads(line).get("message") or {}).get("content")
+            except ValueError:
+                continue
+            if not isinstance(msg, list):
+                continue
+            for block in msg:
+                if block.get("type") != "tool_use":
+                    continue
+                tin = block.get("input") or {}
+                if block.get("name") in ("Edit", "Write") and tin.get("file_path"):
+                    edited.add(tin["file_path"])
+                elif block.get("name") in ("Agent", "Task"):
+                    reviewers.add(tin.get("subagent_type") or "")
+    return edited, reviewers
+
+
+def main():
+    data = json.load(sys.stdin)
+    path = data.get("transcript_path")
+    if data.get("stop_hook_active") or not path:
+        return
+    edited, reviewers = scan(path)
+    risky = sorted(p for p in edited if CODE.search(p) and RISKY.search(p))
+    if not risky:
+        return
+    missing = []
+    if "canon:code-reviewer" not in reviewers:
+        missing.append("canon:code-reviewer")
+    if any(SENSITIVE.search(p) for p in risky) and "canon:security-reviewer" not in reviewers:
+        missing.append("canon:security-reviewer")
+    if not missing:
+        return
+    print(json.dumps({"decision": "block", "reason":
+        "canon: risky files changed (%s) and no review ran. Run %s with the request, checklist and diff, "
+        "then report. If the change is not risky, say so in one line." % (", ".join(risky[:LIMIT]), " and ".join(missing))}))
+
+
+try:
+    main()
+except Exception:
+    pass

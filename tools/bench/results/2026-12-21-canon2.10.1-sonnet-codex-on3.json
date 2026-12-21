@@ -1,0 +1,68 @@
+{
+  "canon": "2.10.1",
+  "model": "sonnet",
+  "tasks": [
+    {
+      "task": "two-modules",
+      "usd": 0.8018,
+      "turns": 7,
+      "seconds": 20,
+      "denied": 1,
+      "error": false,
+      "models": {
+        "claude-sonnet-5-5": {
+          "inputTokens": 76,
+          "outputTokens": 18984,
+          "cacheReadInputTokens": 2322557,
+          "cacheCreationInputTokens": 95994
+        },
+        "claude-haiku-5-5": {
+          "inputTokens": 16,
+          "outputTokens": 26170,
+          "cacheReadInputTokens": 423726,
+          "cacheCreationInputTokens": 102723
+        }
+      },
+      "flow": {
+        "tools": {
+          "Bash": 35,
+          "Write": 8,
+          "Agent": 2,
+          "Read": 88,
+          "Grep": 2
+        },
+        "agents": [
+          {
+            "type": "canon:code-reviewer",
+            "model": null
+          },
+          {
+            "type": "canon:security-reviewer",
+            "model": null
+          }
+        ],
+        "verify": 0,
+        "send_message": 0
+      },
+      "checks": {
+        "typecheck": true,
+        "changed_files": 46,
+        "module_files": 21,
+        "banned_hits": 0,
+        "findings": 0,
+        "extra_files": [],
+        "lines": 705,
+        "registered": 3,
+        "pass": true
+      },
+      "codex": {
+        "jobs": 4,
+        "failed": 0,
+        "input": 2292754,
+        "cached": 2164271,
+        "output": 23370,
+        "seconds": 341
+      }
+    }
+  ]
+}

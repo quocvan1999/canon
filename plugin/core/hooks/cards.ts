@@ -368,7 +368,7 @@ function canonSection(v: PanelView): Section {
     ? `${v.edited.length} edited · code ${v.codeReviewed ? '✓' : '–'} · sec ${v.securityReviewed ? '✓' : '–'}`
     : 'nothing edited'
   const stackName = stack?.replace('stacks: ', '') ?? '–'
-  const kitName = kit === undefined ? '–' : kit.includes('/canon:onboard') ? 'run /canon:onboard' : kit.replace('kit: ', '')
+  const kitName = kit === undefined ? '–' : kit.includes('/canon:setup onboard') ? 'run /canon:setup onboard' : kit.replace('kit: ', '')
   const rows: [Icon, string][] = [
     ['folder', [v.folder, v.branch].filter(Boolean).join(' · ') || '–'],
     ['layers', `stack ${stackName} · kit ${kitName}`],

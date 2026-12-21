@@ -156,6 +156,10 @@ def check_bash(cmd, cwd):
             t = shlex.split(part)
         except ValueError:
             t = part.split()
+        if t and re.match(r"^\w+=", t[0]):
+            # a variable or array that holds secret paths hides them from the checks below
+            if any(reads_secret(re.sub(r"^\w+=[(]?|[)]$", "", w).strip("\"'")) for w in t):
+                reasons.append("variable holds secret file paths: " + part[:60])
         wrapped = False
         while t:
             if re.match(r"^\w+=", t[0]):

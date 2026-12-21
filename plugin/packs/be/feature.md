@@ -5,14 +5,14 @@ Goal: the new code looks like the standard feature, placed where the repo's team
 ## 1. Load context
 1. Repo instructions (`CLAUDE.md`, `AGENTS.md`, `skill.md`-style standards, nested ones in the target folder). The compact canon rules are already in context (else read `<canon root>/packs/be/rules.md` and `<canon root>/core/rules/core.md`); read `<canon root>/packs/be/rules-detail.md` once before planning.
 2. Standard module: read `<canon root>/packs/be/templates/standard-module/CURRENT`, then use `<canon root>/packs/be/templates/standard-module/versions/<CURRENT>/` (call it `STD`). Read `STD/CONTRACT.md` § 0–1 once.
-3. Kit: `<canon data>/kits/be/<repo>/` (`rules.md`, `deviations.md`), matched by git remote then folder name; usually injected at session start. It maps the `STD/SLOTS.md` slots to real types and names the register files and commands. No kit → find the same things in the repo yourself and suggest `/canon:onboard` at the end.
+3. Kit: `<canon data>/kits/be/<repo>/` (`rules.md`, `deviations.md`), matched by git remote then folder name; usually injected at session start. It maps the `STD/SLOTS.md` slots to real types and names the register files and commands. No kit → find the same things in the repo yourself and suggest `/canon:setup onboard` at the end.
 4. Solution with several hosts: pick the target host project first; never reference across hosts unless the repo already shares that code.
 
 ## 2. Pick the source to copy
 - **New CRUD list:** generate it with `STD/scaffold.py` (step 4), then add only the recipes the feature needs (`STD/CONTRACT.md` § 1b) by copying their sample files.
 - **Anything else the sample shows** (export, import, workflow, options): `STD/src/`, file by file.
 - **Special feature** (PDF, upload, per-user approval, job): the tree comes from the repo's nearest sibling of the same kind; `CONTRACT.md` § 1 still applies.
-- **Assistant tool or assistant library:** follow the `canon:assistant` skill instead.
+- **Assistant tool or assistant library:** follow `core/skills/feature/assistant.md` instead (`${CLAUDE_PLUGIN_ROOT}` = `<canon root>`).
 - **Small change inside a legacy feature:** keep its style. Never copy a feature listed in the kit's `deviations.md`.
 - Something the sample does not show (`CONTRACT.md` § 5): stop and ask.
 

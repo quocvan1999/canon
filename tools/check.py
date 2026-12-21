@@ -95,7 +95,7 @@ def docs_dir_tests():
                 out.append("session-start docs dir line wrong: %s, %s" % (state, event))
 
         def set_docs(value):
-            return subprocess.run([sys.executable, os.path.join(base, "core", "skills", "kit", "kit.py"),
+            return subprocess.run([sys.executable, os.path.join(base, "core", "skills", "setup", "kit.py"),
                                    "--data", data, "docs", value], capture_output=True, text=True).returncode
 
         expect("unset", "SessionStart", "docs dir: not set")

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Allow without a prompt: Read on canon's own files (plugin folder and local kits), and canon's verify script.
+"""Allow without a prompt: Read on canon's own files (plugin folder and local kits), canon's verify script and codex.py.
 
-verify runs only known project tools with no shell syntax, so allowing it allows nothing else.
+verify runs only known project tools with no shell syntax, so allowing it allows nothing else. codex.py only
+starts `codex exec` with a fixed set of flags inside the sandbox and tracks its jobs.
 """
 import json
 import os
@@ -22,13 +23,13 @@ def allow(reason):
     }}))
 
 
-def is_verify(command, root):
-    """`python3 <canon root>/core/hooks/verify "<cmd>" ...` and nothing chained to it."""
+def is_own_script(command, root):
+    """`python3 <canon root>/core/(hooks/verify|skills/codex/codex.py) ...` and nothing chained to it."""
     if not root or SHELL.search(command):
         return False
     parts = shlex.split(command)
-    script = os.path.realpath(os.path.join(root, "core", "hooks", "verify"))
-    return len(parts) >= 2 and parts[0] in ("python3", "python") and os.path.realpath(parts[1]) == script
+    scripts = [os.path.realpath(os.path.join(root, "core", *p)) for p in (("hooks", "verify"), ("skills", "codex", "codex.py"))]
+    return len(parts) >= 2 and parts[0] in ("python3", "python") and os.path.realpath(parts[1]) in scripts
 
 
 def main():
@@ -36,8 +37,8 @@ def main():
     given = data.get("tool_input") or {}
     root = os.environ.get("CLAUDE_PLUGIN_ROOT")
     if data.get("tool_name") == "Bash":
-        if is_verify(given.get("command") or "", root):
-            allow("canon verify runs the repo's own check commands")
+        if is_own_script(given.get("command") or "", root):
+            allow("canon verify and codex.py run only their fixed, sandboxed commands")
         return
     path = given.get("file_path") if data.get("tool_name") == "Read" else None
     if not path:

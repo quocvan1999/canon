@@ -1,14 +1,4 @@
----
-name: feedback
-description: Turn a correction into one sanitized feedback block and, after the user approves it, a GitHub Issue for the canon maintainer.
-disable-model-invocation: true
-argument-hint: "[stack] [what went wrong]"
-allowed-tools: Read, Bash(git status *), Bash(git diff *), Bash(git rev-parse *)
----
-
-# canon feedback
-
-Input: $ARGUMENTS
+# feedback
 
 Produce ONE sanitized markdown block for the canon maintainer and show it. Do not change files or git state. Send nothing before the user has read the block and said yes.
 

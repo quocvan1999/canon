@@ -1,10 +1,10 @@
 ---
-name: safe-git-commit
+name: commit
 description: Stage and commit only the task's changes with a clean message, when the user asks to commit.
 disable-model-invocation: true
 ---
 
-# Safe git commit
+# canon commit
 
 1. `git status` and `git branch --show-current`. On `main`, `master`, `develop` or another protected branch, ask before committing; suggest a feature branch.
 2. Read `git diff`; stage only files that belong to the task (`git add <paths>`), never a blind `git add -A` when unrelated changes exist.

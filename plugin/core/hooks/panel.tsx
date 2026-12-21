@@ -13,7 +13,7 @@ const EMPTY: PanelView = {
 // Change the tag when PanelView changes: it declines what an earlier version stored.
 const view = atom({ plugin: 'canon', key: 'panel' } as const, EMPTY, { shape: 'panel-10' })
 
-// The same limits as skills/usage/effect.py, so the panel and /canon:usage agree.
+// The same limits as skills/report/effect.py, so the panel and /canon:report usage agree.
 const BIG = 20_000
 // Tools that stop and wait for the person.
 const ASKS = ['AskUserQuestion', 'ExitPlanMode']

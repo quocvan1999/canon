@@ -58,20 +58,21 @@ canon/
     ├── .claude-plugin/plugin.json    manifest: version, danh sách skills/agents, hooks
     ├── core/
     │   ├── rules/core.md             LUÔN BẬT; core-detail.md = phần còn lại; lanes.md = giao việc (chỉ phiên chính); ui-test.md = test giao diện web
-    │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, verify, lesson, panel.tsx (+ test)
+    │   ├── hooks/                    hooks.json, session-start, guard, allow-own-read, module-check, review-gate (chặn báo xong khi file rủi ro chưa được review), verify, lesson, panel.tsx (+ test)
     │   ├── agents/                   builder, scout, code-reviewer, security-reviewer, qa-tester
-    │   └── skills/                   feature, assistant, debug-systematically, test (tự chạy); review, onboard, kit (+ kit.py),
-    │                                 feedback, guide, usage (+ usage.py, effect.py), codex, panel, safe-git-commit (phải gõ)
+    │   └── skills/                   feature (+ assistant.md), check (review.md, test.md, debug.md, api.md, mobile.md) tự chạy;
+    │                                 commit, setup (onboard.md, kit.md, kit.py), report (usage.md, feedback.md, usage.py, effect.py),
+    │                                 codex (+ codex.py: chạy Codex nền, sổ job, hạn mức), guide, panel (phải gõ)
     └── packs/<stack>/                pack.json (cách nhận diện); web còn có rules.md, rules-detail.md,
                                       feature.md, review.md, onboard.md, kit-format.md, templates/standard-module/
 ```
 
 - **Luôn bật** = được `session-start` chèn đầu phiên: `core.md`, `lanes.md` (chỉ phiên chính), `packs/<stack>/rules.md` của stack phát hiện được, kit của repo và bài học. `*-detail.md` chỉ được liệt kê đường dẫn và đọc khi cần.
-- Dữ liệu trên máy (`${CLAUDE_PLUGIN_DATA}`): `kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`, `scaffold.json` nếu cần), `lessons.md`, `docs-dir` (thư mục lưu tài liệu làm việc, đặt bằng `/canon:kit docs <đường dẫn>`, tắt bằng `docs off`), `touched/` (file đã sửa trong phiên). Kit khớp theo git remote; theo tên thư mục chỉ khi repo hoặc kit không có remote. Chỉ `kit.py` và hook ghi vào đây (công cụ Write bị Claude Code chặn).
+- Dữ liệu trên máy (`${CLAUDE_PLUGIN_DATA}`): `kits/<stack>/<repo>/` (`rules.md`, `deviations.md`, `meta.json`, `scaffold.json` nếu cần), `lessons.md`, `docs-dir` (thư mục lưu tài liệu làm việc, đặt bằng `/canon:setup kit docs <đường dẫn>`, tắt bằng `docs off`), `touched/` (file đã sửa trong phiên). Kit khớp theo git remote; theo tên thư mục chỉ khi repo hoặc kit không có remote. Chỉ `kit.py` và hook ghi vào đây (công cụ Write bị Claude Code chặn).
 
 ## 3. Nhận và xử lý góp ý
 
-Người dùng chạy `/canon:feedback` và gửi lại một khối như sau:
+Người dùng chạy `/canon:report feedback` và gửi lại một khối như sau:
 
 ```markdown
 canon feedback
@@ -116,7 +117,7 @@ Ngoài ra Claude Code giới hạn `additionalContext` của hook ở 10.000 ký
 **Skill tự chạy và phải gõ**
 - Có `disable-model-invocation: true` trong frontmatter = **phải gõ** (chỉ chạy khi người dùng gõ lệnh).
 - Không có dòng đó = **tự chạy** (Claude có thể tự chọn).
-- Hiện tự chạy: `feature`, `assistant`, `debug-systematically`, `test`. Phải gõ: `review`, `onboard`, `kit`, `feedback`, `guide`, `usage`, `codex`, `panel`, `safe-git-commit`.
+- Hiện tự chạy: `feature`, `check`. Phải gõ: `commit`, `setup`, `report`, `codex`, `guide`, `panel`. Mỗi skill gộp nhiều chế độ (`check review|test|debug`, `setup onboard|kit|codex`, `report usage|feedback`); skill chỉ đọc file của chế độ được gọi.
 - Đổi nhãn này thì cập nhật bảng trong guide (`tools/build-docs.py`) và `plugin/core/skills/guide/SKILL.md`.
 
 **Bẫy thường gặp**
@@ -152,7 +153,7 @@ Bắt đầu từ dự án chuẩn mà người duy trì chỉ định (chỉ đ
 
 - **Rule:** `rules.md` gọn (~1.700 ký tự) và `rules-detail.md`.
 - **Template:** `templates/standard-module/versions/1.0.0/` + `CURRENT`: module mẫu đã typecheck/compile, `CONTRACT.md`, `BLOCKLIST.md`, `SLOTS.md`, `README.md`, `CHANGELOG.md`, `registration/`, `check_module.py`.
-- **Lệnh:** `feature.md`, `review.md`, `onboard.md`, `kit-format.md`. Các skill chung `feature`/`review`/`onboard` đọc các file này.
+- **Lệnh:** `feature.md`, `review.md`, `onboard.md`, `kit-format.md`. Các skill chung `feature`, `check review`, `setup onboard` đọc các file này.
 - **Nhận diện:** `pack.json` (`detect`: mẫu tên file, quét tối đa 2 cấp; `contains`: regex file đó phải khớp, không bắt buộc; `hides`: stack bị che, ví dụ flutter che android).
 
 Checklist:
@@ -182,10 +183,10 @@ python3 tools/build-docs.py            # sinh lại docs/index.html
 - Dòng `canon-lesson:` được ghi và được nhớ ở phiên sau.
 - `onboard` lưu kit bằng `kit.py`; ở chế độ quyền mặc định có thể bị hỏi quyền cho lệnh Bash.
 
-Đã chạy thử thật trên repo nháp: `/canon:onboard` tự tạo đúng `scaffold.json`; `/canon:review` bắt được lỗi cài sẵn (lệnh typecheck gộp vẫn bị hỏi quyền).
+Đã chạy thử thật trên repo nháp: `/canon:setup onboard` tự tạo đúng `scaffold.json`; `/canon:check review` bắt được lỗi cài sẵn (lệnh typecheck gộp vẫn bị hỏi quyền).
 
 Chưa kiểm:
-- [ ] `/canon:feedback` tạo Issue thật bằng `gh`.
+- [ ] `/canon:report feedback` tạo Issue thật bằng `gh`.
 - [ ] `guard` phần hỏi trước push, deploy, ghi DB mới thử bằng JSON đưa vào hook.
 - [ ] Auto-update trên máy đã cài.
 - [ ] `scaffold.py` và `scaffold.json` chưa thử trên dự án thật; chưa kiểm Prettier.
@@ -206,7 +207,18 @@ Tuỳ chọn:
 
 So sánh các file kết quả cùng model. Một lần chạy mỗi bài còn dao động; chạy vài lần trước khi kết luận.
 
-## 9. Phát hành
+
+## 9. Codex (lane tùy chọn)
+- Mặc định canon làm như cũ. Chỉ khi yêu cầu có `/codex` thì `lanes.md` (mục Codex lane) cho phép giao việc cho Codex.
+- `plugin/core/skills/codex/codex.py` (stdlib): `status` (cài đặt, đăng nhập qua `codex login status`, hạn mức đọc từ `~/.codex/sessions/*/*/*/rollout-*.jsonl`), `start` (chạy `codex exec --json` nền, prompt qua file, thêm giới hạn canon, ghi `<task>/codex/jobs.json` và `${CLAUDE_PLUGIN_DATA}/codex-jobs.jsonl`), `wait`, `jobs`, `report` (đọc bởi `/canon:report usage`). Thoát mã 3 = Codex chưa sẵn sàng, canon quay về builder.
+- Đã thử thật: prompt qua stdin, `-C`, `-s workspace-write|read-only`, `-o`, `--json` (thread id, token ở `turn.completed`), `resume` (không có `-s`/`-C`, dùng `-c sandbox_mode=...` và chạy ở thư mục repo). Mỗi lượt Codex tốn ~65-140k token vào (phần lớn cache), tính vào gói Codex.
+- Panel: không có code riêng; `wait` chạy nền với mô tả `Codex <job>` thì panel liệt kê như tác vụ nền.
+- Test UI: Chrome không khởi động được trong sandbox của `codex exec` (đã thử, `browserType.launch ... closed`), nên Codex chỉ VIẾT `cases.js`; canon chạy `core/skills/check/ui-runner.js` (playwright-core + Chrome có sẵn, cài bằng `/canon:setup ui` vào `${CLAUDE_PLUGIN_DATA}/ui-test`) và giữ ảnh chụp, text, lỗi console. Đã thử trên trang tĩnh (Codex viết 4 case 26 giây, runner chạy 4/4); chưa thử với app có đăng nhập SSO thật: cách lấy phiên (`--storage`) dựa vào localStorage/sessionStorage, không dùng được nếu app chỉ giữ phiên trong cookie httpOnly. Cờ `--no-git` cho thư mục không phải git (Codex từ chối chạy ngoài repo tin cậy).
+- `/canon:check test ... /codex`: runner API (assistant: `packs/be/assistant/test/ask.py`) và Codex chấm; case UI theo mục trên.
+- Đo bằng `tools/bench` (`--codex`, task `two-modules`, 1 mẫu mỗi bên): Claude 0,95 USD không dùng `/codex`; 1,18 / 1,05 / 0,80 khi dùng (lần 1 Codex không được dùng, lần 3 sau khi bắt leader không đọc sibling). Chưa kết luận tiết kiệm; chi phí Claude chủ yếu là leader đọc file và reviewer.
+- `review-gate`: hook Stop đọc transcript, nếu file rủi ro (tên có sql, migration, permission, auth, role, policy, jwt, middleware, security) bị sửa mà chưa có `canon:code-reviewer` (và `security-reviewer` cho auth, SQL) thì chặn báo xong một lần.
+
+## 10. Phát hành
 
 **Khi nào bump:** mọi thay đổi dưới `plugin/` cần bump, nếu không người dùng có thể không nhận bản mới. Chỉ đổi tài liệu (README, docs, tools) thì không bump.
 

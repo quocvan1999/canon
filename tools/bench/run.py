@@ -23,7 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 TEMPLATE = os.path.join(ROOT, "plugin", "packs", "web", "templates", "standard-module")
 ALLOWED = ["Bash(npm run typecheck*)", "Bash(npx tsc *)", "Bash(grep *)", "Bash(find *)", "Bash(wc *)",
            "Bash(sort *)", "Bash(xargs wc *)", "Bash(ls *)", "Bash(cat *)", "Bash(npm --prefix * run typecheck*)", "Bash(git status *)", "Bash(git diff *)",
-           "Bash(python3 *scaffold.py*)", "Bash(python3 *check_module.py*)", "Bash(python3 *core/hooks/verify*)"]
+           "Bash(python3 *scaffold.py*)", "Bash(python3 *check_module.py*)", "Bash(python3 *core/hooks/verify*)",
+           "Bash(python3 *codex.py*)"]
 # Subset of BLOCKLIST greps that needs no judgment: any hit is a defect.
 BANNED = [r"\bmemo\(|displayName", r":\s*(any|unknown)\b|as (any|unknown)\b", r"isLoading \|\| isFetching",
           r"message\.(success|error)|notification\."]
@@ -172,9 +173,23 @@ def checks(task, path):
     return out
 
 
+def codex_jobs(since):
+    """Codex jobs the run started (codex.py logs each finished job in the data dir of a --plugin-dir run)."""
+    log = os.path.expanduser("~/.claude/plugins/data/canon-inline/codex-jobs.jsonl")
+    rows = []
+    try:
+        rows = [json.loads(line) for line in open(log, encoding="utf-8") if line.strip()]
+    except (OSError, ValueError):
+        pass
+    rows = [r for r in rows if r.get("ts", 0) >= since]
+    return {"jobs": len(rows), "failed": sum(r["state"] != "done" for r in rows),
+            "input": sum(r.get("input", 0) for r in rows), "cached": sum(r.get("cached", 0) for r in rows),
+            "output": sum(r.get("output", 0) for r in rows), "seconds": sum(r.get("seconds", 0) for r in rows)}
+
+
 def run_task(task, path, args):
     # A throwaway copy of the plugin: the session may read the template and can never edit the repo.
-    cmd = ["claude", "-p", task["prompt"], "--output-format", "stream-json", "--verbose", "--model", args.model,
+    cmd = ["claude", "-p", task["prompt"] + (" /codex" if args.codex else ""), "--output-format", "stream-json", "--verbose", "--model", args.model,
            "--permission-mode", "acceptEdits",
            "--max-budget-usd", str(args.budget), "--allowedTools", ",".join(ALLOWED)]
     if args.no_plugin:  # an installed canon must not leak into the baseline
@@ -227,6 +242,7 @@ def main():
     ap.add_argument("--budget", type=float, default=3.0, help="USD cap per task")
     ap.add_argument("--plugin", default=os.path.join(ROOT, "plugin"), help="plugin folder to measure")
     ap.add_argument("--no-plugin", action="store_true", help="run without canon")
+    ap.add_argument("--codex", action="store_true", help="add /codex to every prompt (Codex must be signed in; spends Codex quota)")
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--variant", help="folder under variants/: a repo that differs from the sample, with its kit")
     ap.add_argument("--no-scaffold-config", action="store_true", help="variant: kit without scaffold.json")
@@ -279,6 +295,7 @@ def main():
         if task.get("seed_set"):
             import review
             review.seed(path, task["seed_set"])
+        started = int(__import__("time").time())
         reply, trace = run_task(task, path, args)
         row = {"task": task["id"], "usd": round(reply.get("total_cost_usd") or 0, 4),
                "turns": reply.get("num_turns"), "seconds": round((reply.get("duration_ms") or 0) / 1000),
@@ -287,6 +304,8 @@ def main():
                                                     "cacheCreationInputTokens")}
                           for m, u in (reply.get("modelUsage") or {}).items()},
                "flow": trace, "checks": checks(task, path)}
+        if args.codex:
+            row["codex"] = codex_jobs(started)
         print(json.dumps(row))
         rows.append(row)
     if kit:

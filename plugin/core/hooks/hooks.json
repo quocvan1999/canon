@@ -73,6 +73,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/core/hooks/lesson\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/core/hooks/review-gate\"",
+            "timeout": 10
           }
         ]
       }

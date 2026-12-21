@@ -216,10 +216,10 @@ test('the panel names a slash command and what the main session is doing', async
   on('clock.now', () => ({ value: 1 }))
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
 
-  await $.turn.start({ turnId: 't1', text: '<command-message>canon:review</command-message><command-name>/canon:review</command-name>' })
+  await $.turn.start({ turnId: 't1', text: '<command-message>canon:review</command-message><command-name>/canon:check review</command-name>' })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   const drawn = JSON.stringify(await ui.findAll({ type: 'Svg' }))
-  for (const text of ['/canon:review', 'main', 'thinking']) {
+  for (const text of ['/canon:check review', 'main', 'thinking']) {
     expect(drawn).toContain(text)
   }
   await ui.unmount()

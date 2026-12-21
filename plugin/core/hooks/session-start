@@ -177,7 +177,7 @@ def main():
         version,
         ", ".join(stacks) or "none detected",
         ", ".join("%s/%s" % (s, r) for s, r, _ in kits)
-        or ("none (offer the user /canon:onboard)" if any(os.path.isfile(os.path.join(ROOT, "packs", s, "onboard.md")) for s in stacks) else "none"),
+        or ("none (offer the user /canon:setup onboard)" if any(os.path.isfile(os.path.join(ROOT, "packs", s, "onboard.md")) for s in stacks) else "none"),
     )
     head += docs_line(payload.get("hook_event_name") != "SubagentStart", repo_dir)
     details = ["core/rules/core-detail.md"] + [
@@ -198,7 +198,7 @@ def main():
             head += "\n%s scaffold config (pass as --config): %s" % (stack, config)
     stale = [p for _, _, kit in kits for p in stale_paths(kit, repo_dir)]
     if stale:
-        head += "\nkit may be stale, paths not found: %s (offer /canon:onboard)" % ", ".join(stale[:5])
+        head += "\nkit may be stale, paths not found: %s (offer /canon:setup onboard)" % ", ".join(stale[:5])
     if missing:
         head += "\ncanon has no rules yet for: %s (core rules and guard only; no onboarding)" % ", ".join(missing)
     parts, to_read = [head], []

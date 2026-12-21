@@ -16,20 +16,18 @@ Give the user this overview in chat, in their language, in under 25 lines. Read 
 - **Lessons:** a correction that holds for other projects is saved on this machine and loaded in later sessions.
 
 ## Commands
-Mark each item **auto** (Claude may pick it by itself) or **manual** (runs only when the user types it):
-- `/canon:feature <what>` (auto): build from the stack's standard, with a file plan first. To be sure it is used, type it.
-- `/canon:debug-systematically` (auto): root-cause debugging for errors, failing tests or a fix that did not work.
-- `/canon:assistant <what>` (auto): the AI assistant of a .NET backend (tools, library, chat failures).
-- `/canon:test [what] [doc]` (auto): test a running web screen, API or iOS/Android app against its docs; asks for what is missing, cases approved first.
-- `/canon:review` (manual): review the uncommitted changes (read-only).
-- `/canon:onboard` (manual): create or update the repo's kit, preview first.
-- `/canon:kit [list|export|import|lessons|forget|docs]` (manual): local kits and lessons; moving to a new machine; `docs <path>` sets where plans, cases, reports and prompts are saved (`docs off` to stop).
-- `/canon:feedback [stack] <what went wrong>` (manual): sanitized block; filed as a GitHub Issue only after you approve.
-- `/canon:usage [--all] [--days N]` (manual): tokens, cost and a canon effect report you can send back to improve the plugin.
-- `/canon:codex <what>|review|test <what>|test review` (manual): write a prompt for Codex to do the work or run the test cases, then review its result.
+Eight commands; the work type picks one. **auto** = Claude may pick it itself, **manual** = runs only when typed:
+- `/canon:feature <what>` (auto): build in any stack (detected), from its standard, file plan first; also the AI assistant of a .NET backend.
+- `/canon:check [review | test <what> [doc] | debug <what>]` (auto): review the uncommitted changes (read-only), test a running web screen, API or mobile app against its docs, or find the root cause of an error.
+- `/canon:commit` (manual): commit only the task's files; never push.
+- `/canon:setup [onboard | kit | codex | ui]` (manual): create the repo's kit; list, export, import kits and lessons, set the docs dir (`kit docs <path>`); check Codex; install the UI test runner.
+- `/canon:report [usage | feedback]` (manual): tokens, cost and Codex quota with a report to send back; or a sanitized feedback block, filed as a GitHub Issue only after you approve.
+- `/canon:codex [what | status | jobs | report | review]` (manual): run a task in Codex in the background and review it.
 - `/canon:panel [open|close]` (manual): live panel; it opens with every session.
-- `/canon:safe-git-commit` (manual): commit only the task's files; never push.
 - `/canon:guide` (manual): this overview.
+
+## Codex (optional)
+Add `/codex` to any request (`build the products module /codex`, `/canon:check test the assistant /codex`) and canon gives the work to Codex in the background, reviews the result from `git diff` and reports Codex tokens and quota. Without `/codex` nothing changes. Not installed, not signed in or near its quota limit: canon says so and works as usual. Sign in yourself with `codex login`; `/canon:setup codex` checks it.
 
 Only `web` and `be` have a standard so far; `flutter` and `android` use the core rules and the guard.
 

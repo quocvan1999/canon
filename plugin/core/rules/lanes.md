@@ -15,5 +15,12 @@ Flow:
 7. Done: read the diff, tick each checklist line with evidence, report files, real command results and open points.
 
 - Independent tasks may run in parallel; never two writers on one file.
-- The repo contradicts the kit: trust the repo, say so, offer `/canon:onboard`.
+- The repo contradicts the kit: trust the repo, say so, offer `/canon:setup onboard`.
 - When the user corrects something that would also apply in other projects, end the reply with one line `canon-lesson: <rule in English, no project names>`.
+
+Codex lane, only when the user's message has `/codex` (else never use Codex; same flow, builders). `/codex` is an explicit order: the size gate does not skip it; only a lookup or risky logic stays with you:
+1. `python3 <canon root>/core/skills/codex/codex.py status`. Not ready (missing, signed out, quota over 80%) → say why in one line, use builders. Never sign in or touch `~/.codex`.
+2. Mark each plan line Codex or you. Codex: independent modules, wide read-only search, tests, first review. You: risky logic, decisions, the final review.
+3. Brief in a task-folder file (goal, files, sibling paths, checklist, verify command). Name the paths, do not read or paste the sibling or standard yourself: Codex reads them, your reading is the cost. `codex.py --task <task folder> start --id <job> --cwd <repo> --prompt-file <f> [--sandbox read-only]`, then `wait --id <job>` as a background Bash call with description `Codex <job>` (the panel lists it). Never two jobs on one file.
+4. Result: `git diff` is the truth; steps 4-7 apply. Fix = `start --resume <thread>` (from `jobs`), max 2 rounds. Staged files or edits outside the brief are findings.
+5. End with `codex.py report` (jobs, tokens, quota, reset). Tests: `core/skills/check/test.md`, "With /codex".

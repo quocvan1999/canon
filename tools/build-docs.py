@@ -69,18 +69,13 @@ MANUAL = "<strong>phải gõ</strong>"
 AUTO = "<strong>tự chạy</strong>"
 
 SKILL_VI = {
-    "feature": "làm màn hình, module hoặc API mới theo chuẩn của stack, đưa kế hoạch file và chờ duyệt",
-    "assistant": "phát triển trợ lý AI của backend .NET (thêm tool, sửa thư viện, lỗi chat, test chất lượng)",
-    "test": "test tính năng đang chạy (web, API, iOS, Android) theo tài liệu: hỏi thông tin còn thiếu, chờ duyệt test case, chạy rồi báo pass/fail",
-    "review": "review thay đổi chưa commit so với chuẩn của stack (chỉ đọc)",
-    "onboard": "quét repo, tạo hoặc cập nhật kit (xem trước rồi mới lưu)",
-    "kit": "xem, xuất, nhập kit và bài học trên máy; xóa một bài học; khai báo thư mục lưu tài liệu (docs)",
-    "debug-systematically": "tìm nguyên nhân gốc cho lỗi, test fail hoặc bản sửa chưa hiệu quả",
-    "safe-git-commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn",
-    "feedback": "tạo khối góp ý đã làm sạch; bạn đồng ý thì gửi thành GitHub Issue",
-    "codex": "viết prompt đầy đủ để giao việc cho Codex; xong gõ review để kiểm lại kết quả theo checklist và sinh prompt sửa nếu cần; gõ test để soạn case cho Codex chạy, test review để đọc báo cáo",
+    "feature": "làm màn hình, module hoặc API mới theo chuẩn của stack (tự nhận diện), đưa kế hoạch file và chờ duyệt; cũng dùng cho trợ lý AI của backend .NET",
+    "check": "kiểm tra: <code>review</code> (thay đổi chưa commit, chỉ đọc), <code>test</code> (tính năng đang chạy theo tài liệu), <code>debug</code> (tìm nguyên nhân gốc của lỗi)",
+    "codex": "giao việc cho Codex chạy nền rồi kiểm lại kết quả; xem job và hạn mức Codex (hoặc gắn <code>/codex</code> vào yêu cầu bất kỳ)",
+    "commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn (không push)",
+    "setup": "<code>onboard</code> (quét repo, tạo kit), <code>kit</code> (xem, xuất, nhập kit và bài học, khai báo thư mục docs), <code>codex</code> (kiểm tra Codex sẵn sàng chưa)",
+    "report": "<code>usage</code> (token, chi phí, hạn mức Codex, canon có hiệu quả không) và <code>feedback</code> (khối góp ý đã làm sạch, đồng ý thì gửi thành GitHub Issue)",
     "panel": "mở hoặc đóng bảng theo dõi trực tiếp (tự mở mỗi phiên)",
-    "usage": "xem token, chi phí ước tính và canon có hiệu quả không, kèm khối báo cáo gửi lại để nâng cấp plugin (thêm --all cho mọi dự án, --days N)",
     "guide": "tóm tắt canon và các lệnh ngay trong chat, kèm liên kết trang này",
 }
 AGENT_VI = {
@@ -162,7 +157,7 @@ claude plugin install canon@canon</code></pre>
 <p>Gõ <code>/plugin</code> → tab <strong>Marketplaces</strong> → <code>canon</code> → bật <strong>auto-update</strong>.</p>
 <h3>Bước 3. Tạo kit (mỗi dự án một lần)</h3>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
-<pre><code>/canon:onboard</code></pre>
+<pre><code>/canon:setup onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong> và <strong>.NET</strong> có kit; stack khác bỏ qua bước này.</p>
 <p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon {version} | stacks: web | kit: web/…</code></p>
 
@@ -171,14 +166,14 @@ claude plugin install canon@canon</code></pre>
 <table>
 <tr><td><strong>Bạn muốn</strong></td><td><strong>Làm gì</strong></td></tr>
 <tr><td>Làm màn hình, API, tính năng mới</td><td><code>/canon:feature danh sách sản phẩm có lọc và thêm/sửa</code><br>Claude đưa danh sách file → bạn duyệt → nó viết và kiểm tra.</td></tr>
-<tr><td>Test tính năng đang chạy</td><td><code>/canon:test màn hình sản phẩm, theo spec docs/products.md</code><br>Claude hỏi thông tin còn thiếu → bạn duyệt test case → nó chạy và báo pass/fail.</td></tr>
-<tr><td>Nhờ Codex viết hoặc test</td><td><code>/canon:codex việc cần làm</code> → dán prompt vào Codex → <code>/canon:codex review</code><br><code>/canon:codex test việc cần test</code> → dán vào app Codex → <code>/canon:codex test review</code><br>Đỡ token Claude vì Codex làm phần nặng.</td></tr>
-<tr><td>Lưu kế hoạch, test case, báo cáo, prompt ngoài source</td><td><code>/canon:kit docs /đường/dẫn/thư/mục</code> (một lần; đổi bằng cách gõ lại, tắt bằng <code>docs off</code>)<br>File nằm ở <code>thư mục/tên repo/năm/tháng/ngày_công-việc/</code>.</td></tr>
-<tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:assistant thêm tool tra cứu sản phẩm</code></td></tr>
+<tr><td>Test tính năng đang chạy</td><td><code>/canon:check test màn hình sản phẩm, theo spec docs/products.md</code><br>Claude hỏi thông tin còn thiếu → bạn duyệt test case → nó chạy và báo pass/fail.</td></tr>
+<tr><td>Dùng Codex (khi bạn có)</td><td>Gắn <code>/codex</code> vào yêu cầu: <code>làm module sản phẩm /codex</code>. Không gắn thì canon làm như bình thường.<br>Canon tự giao cho Codex chạy nền (bạn không phải dán gì), kiểm lại bằng <code>git diff</code> và báo token, hạn mức Codex.<br>Test sâu: <code>/canon:check test trợ lý AI /codex</code>. Codex chưa cài, chưa đăng nhập hoặc gần hết hạn mức thì canon báo và dùng cách thường.</td></tr>
+<tr><td>Lưu kế hoạch, test case, báo cáo, prompt ngoài source</td><td><code>/canon:setup kit docs /đường/dẫn/thư/mục</code> (một lần; đổi bằng cách gõ lại, tắt bằng <code>docs off</code>)<br>File nằm ở <code>thư mục/tên repo/năm/tháng/ngày_công-việc/</code>.</td></tr>
+<tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:feature thêm tool tra cứu sản phẩm</code></td></tr>
 <tr><td>Sửa nhỏ</td><td>Chỉ cần nói yêu cầu.</td></tr>
-<tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:debug-systematically</code></td></tr>
-<tr><td>Review trước khi commit</td><td><code>/canon:review</code></td></tr>
-<tr><td>Commit</td><td><code>/canon:safe-git-commit</code> (không push)</td></tr>
+<tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:check debug</code></td></tr>
+<tr><td>Review trước khi commit</td><td><code>/canon:check review</code></td></tr>
+<tr><td>Commit</td><td><code>/canon:commit</code> (không push)</td></tr>
 <tr><td>Quên lệnh</td><td><code>/canon:guide</code></td></tr>
 </table>
 <h3>Claude làm một tính năng thế nào</h3>
@@ -204,9 +199,9 @@ claude plugin install canon@canon</code></pre>
 <p class="note">Mục tiêu: biết canon có giúp không, và gửi lại để nó tốt lên.</p>
 <table>
 <tr><td><strong>Theo dõi trực tiếp</strong></td><td><code>/canon:panel open</code> / <code>close</code><br>Bảng tự mở mỗi phiên, cạnh khung chat: tool đang chạy, thời gian, % context, chi phí, lý do guard và check chặn, lesson, trạng thái review, cảnh báo lệch lane.</td></tr>
-<tr><td><strong>Xem hiệu quả</strong> (mỗi tuần)</td><td><code>/canon:usage --days 7</code><br>Có nhận xét, chi phí và một khối <code>canon usage report</code>. Dưới 10 phiên thì chưa đủ để đánh giá.</td></tr>
+<tr><td><strong>Xem hiệu quả</strong> (mỗi tuần)</td><td><code>/canon:report usage --days 7</code><br>Có nhận xét, chi phí và một khối <code>canon usage report</code>. Dưới 10 phiên thì chưa đủ để đánh giá.</td></tr>
 <tr><td><strong>Nâng cấp plugin</strong></td><td>Dán khối báo cáo đó cho người giữ canon. Khối chỉ có số, tên model và tên agent.</td></tr>
-<tr><td><strong>Claude làm sai</strong></td><td>Sửa cho đúng rồi gõ <code>/canon:feedback mô tả điều đã sai</code><br>Nội dung được làm sạch; bạn đồng ý thì mới gửi thành GitHub Issue công khai.</td></tr>
+<tr><td><strong>Claude làm sai</strong></td><td>Sửa cho đúng rồi gõ <code>/canon:report feedback mô tả điều đã sai</code><br>Nội dung được làm sạch; bạn đồng ý thì mới gửi thành GitHub Issue công khai.</td></tr>
 </table>
 
 <h2 id="more">Tra cứu (khi cần)</h2>
@@ -229,9 +224,9 @@ claude plugin install canon@canon</code></pre>
 </details>
 <details><summary>Kit, đổi máy</summary>
 <ul>
-<li>Cấu trúc dự án đổi nhiều, hoặc thấy <code>kit may be stale</code>: chạy lại <code>/canon:onboard</code>.</li>
-<li>Đổi máy: <code>/canon:kit export</code> ở máy cũ, <code>/canon:kit import &lt;file&gt;</code> ở máy mới. File này có tên dự án, <strong>đừng đăng công khai</strong>.</li>
-<li>Xem, xóa bài học: <code>/canon:kit lessons</code>, <code>/canon:kit forget &lt;số&gt;</code>.</li>
+<li>Cấu trúc dự án đổi nhiều, hoặc thấy <code>kit may be stale</code>: chạy lại <code>/canon:setup onboard</code>.</li>
+<li>Đổi máy: <code>/canon:setup kit export</code> ở máy cũ, <code>/canon:setup kit import &lt;file&gt;</code> ở máy mới. File này có tên dự án, <strong>đừng đăng công khai</strong>.</li>
+<li>Xem, xóa bài học: <code>/canon:setup kit lessons</code>, <code>/canon:setup kit forget &lt;số&gt;</code>.</li>
 </ul>
 </details>
 <details><summary>Stack được hỗ trợ</summary>

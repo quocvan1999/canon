@@ -5,7 +5,7 @@ Goal: the new code looks like the standard module, placed where the repo's team 
 ## 1. Load context
 1. Repo instructions (`CLAUDE.md`, `AGENTS.md`, nested ones in the target folder). The compact canon rules are already in context (else read `<canon root>/packs/web/rules.md` and `<canon root>/core/rules/core.md`); read `<canon root>/packs/web/rules-detail.md` once before planning.
 2. Standard module: read `<canon root>/packs/web/templates/standard-module/CURRENT`, then use `<canon root>/packs/web/templates/standard-module/versions/<CURRENT>/` (call it `STD`). Read `STD/CONTRACT.md` § 0–1 once.
-3. Kit: `<canon data>/kits/web/<repo>/` (`rules.md`, `deviations.md`), matched by git remote then folder name; it is usually injected at session start. It maps the `STD/SLOTS.md` slots to real files and names the register files and commands. No kit → find the same things in the repo yourself and suggest `/canon:onboard` at the end.
+3. Kit: `<canon data>/kits/web/<repo>/` (`rules.md`, `deviations.md`), matched by git remote then folder name; it is usually injected at session start. It maps the `STD/SLOTS.md` slots to real files and names the register files and commands. No kit → find the same things in the repo yourself and suggest `/canon:setup onboard` at the end.
 4. Monorepo: pick the target app first; never import across apps unless the repo already shares that code.
 
 ## 2. Pick the source to copy

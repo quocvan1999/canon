@@ -1,8 +1,3 @@
----
-name: debug-systematically
-description: Root-cause debugging for errors, failing tests and unexpected behaviour, or when an earlier fix did not work.
----
-
 # Debug systematically
 
 Do not guess and patch. Find the root cause, then make the smallest fix.

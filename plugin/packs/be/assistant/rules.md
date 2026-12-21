@@ -1,6 +1,6 @@
 # be: assistant (AI agent) work
 
-Used by `/canon:assistant`. Sample tool: `packs/be/assistant/src/`, registration: `packs/be/assistant/registration/`. The library is the repo's own `Common.Assistant` project: read it before changing anything.
+Used by `/canon:feature`. Sample tool: `packs/be/assistant/src/`, registration: `packs/be/assistant/registration/`. The library is the repo's own `Common.Assistant` project: read it before changing anything.
 
 ## Add a tool (the usual task)
 - One sealed `IAgentTool` per file: `Name` in snake_case, `ParametersSchema` closed (`additionalProperties: false`), `ExecuteAsync` returns JSON and never throws.
