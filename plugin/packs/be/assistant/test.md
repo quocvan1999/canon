@@ -1,6 +1,6 @@
 # be: assistant test
 
-Used by `/canon:assistant` to measure answer quality, after any change to a tool, prompt or model, or when asked. The chat screen itself is covered by `core/rules/ui-test.md`.
+Used by `/canon:assistant` to measure answer quality, after any change to a tool, prompt or model, or when asked. The chat screen itself is covered by `core/rules/ui-test.md`. For Codex to test it on the screen, use `/canon:codex test` with UI cases; `cases.json` below is API-level.
 
 ## Question set
 `<tests>` = the task folder in the docs dir (task `assistant-test`); no docs dir path → `assistant-tests/` in the repo.

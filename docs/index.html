@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.10.0.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 2.10.1.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong> và <strong>.NET</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.10.0 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 2.10.1 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -139,6 +139,10 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>2.10.1 — 2026-12-21</h3>
+<ul>
+<li>/canon:codex test now has Codex drive the web UI in its own browser, visible to you, instead of calling the API</li>
+</ul>
 <h3>2.10.0 — 2026-12-20</h3>
 <ul>
 <li>Working files (plans, cases, reports, prompts) are saved to a user-set docs dir: /canon:kit docs &lt;path&gt;</li>

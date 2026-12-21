@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.10.1 — 2026-12-21
+- /canon:codex test now has Codex drive the web UI in its own browser, visible to you, instead of calling the API
+
 ## 2.10.0 — 2026-12-20
 - Working files (plans, cases, reports, prompts) are saved to a user-set docs dir: /canon:kit docs <path>
 - The codex, test and assistant test flows save their files there instead of the repo or /tmp
