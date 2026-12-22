@@ -10,9 +10,9 @@ allowed-tools: Read, Grep, Glob, Bash(python3 *codex.py*), Bash(git status *), B
 
 Input: $ARGUMENTS
 
-Codex works in the user's repo and does not have canon. Never stage, commit or push, never sign in for the user. Files you write go in the docs dir task folder (core rule), never in source; no docs dir path → `<scratch folder>/canon-codex`. No secrets, tokens or `.env` values in any file.
+Codex works in the user's repo and does not have canon. Never stage, commit or push, never sign in for the user. Files you write go in the docs dir `codex` task folder (core rule; naming: `${CLAUDE_PLUGIN_ROOT}/core/rules/core-detail.md`, Docs dir), never in source; no docs dir path → `<scratch folder>/canon-codex`. No secrets, tokens or `.env` values in any file.
 
-Tool: `python3 "${CLAUDE_PLUGIN_ROOT}/core/skills/codex/codex.py" [--task <task folder>] <status|start|wait|jobs|report>`. It runs `codex exec` detached with the canon limits added, keeps a job log, and reads quota from Codex's own session files.
+Tool: `python3 "${CLAUDE_PLUGIN_ROOT}/core/skills/codex/codex.py" [--task <task folder>] <status|start|wait|jobs|report>`. Pass `--task` on every `start`, `wait` and `jobs`. It runs `codex exec` detached with the canon limits added, keeps a job log, and reads quota from Codex's own session files.
 
 - `status`, `jobs`, `report`: run it and show the output.
 - `test ...`: tell the user to use `/canon:check test ... /codex`.

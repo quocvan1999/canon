@@ -26,7 +26,7 @@ details { border-top:1px solid var(--line); padding:8px 0; } summary { cursor:po
 <body>
 <main>
 <h1><img src="logo.svg" alt="" width="44" height="44">canon</h1>
-<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 3.1.0.</p>
+<p class="sub">Plugin Claude Code: agent chép module chuẩn và viết ít code nhất. Phiên bản 3.2.0.</p>
 <nav><a href="#start">1. Lần đầu</a><a href="#daily">2. Hàng ngày</a><a href="#improve">3. Xem hiệu quả, góp ý</a><a href="#more">Tra cứu</a></nav>
 
 <h2 id="start">1. Lần đầu (làm một lần)</h2>
@@ -41,7 +41,7 @@ claude plugin install canon@canon</code></pre>
 <p>Mở dự án, mở phiên mới rồi gõ:</p>
 <pre><code>/canon:setup onboard</code></pre>
 <p>Claude quét dự án (chỉ đọc), cho bạn <strong>xem trước</strong>, bạn đồng ý thì mới lưu. Kit lưu trên máy, không ghi vào repo. Hiện dự án <strong>React</strong>, <strong>.NET</strong> và <strong>Flutter</strong> có kit; stack khác bỏ qua bước này.</p>
-<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 3.1.0 | stacks: web | kit: web/…</code></p>
+<p><strong>Xong khi:</strong> đầu phiên mới có dòng <code>canon 3.2.0 | stacks: web | kit: web/…</code></p>
 
 <h2 id="daily">2. Làm việc hàng ngày</h2>
 <p class="note">Mục tiêu: cứ nói yêu cầu như bình thường; muốn chắc canon làm đúng quy trình thì gõ lệnh.</p>
@@ -134,6 +134,11 @@ claude plugin update canon@canon</code></pre>
 claude plugin marketplace remove canon</code></pre>
 </details>
 <details id="changelog"><summary>Changelog</summary>
+<h3>3.2.0 — 2026-12-22</h3>
+<ul>
+<li>The docs folder now keeps files only for /canon:check test and Codex work, under &lt;repo&gt;/&lt;test|codex&gt;/&lt;yyyy&gt;/&lt;mm&gt;/&lt;yyyy-mm-dd&gt;/&lt;HHmm&gt;_&lt;task&gt;/; other plans and notes stay in chat.</li>
+<li>Outside /canon:check test, the assistant test keeps no cases or reports when a docs folder is set.</li>
+</ul>
 <h3>3.1.0 — 2026-12-22</h3>
 <ul>
 <li>New Flutter (GetX) pack: rules, standard CRUD module with check and scaffold scripts, feature, review and onboard flows.</li>

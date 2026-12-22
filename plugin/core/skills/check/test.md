@@ -14,7 +14,7 @@ Read what the input, chat, kit and repo already answer, then ask for all that is
 - **Data:** what may be created, changed or deleted.
 
 ## 2. Cases
-A table: id, case, steps or request, expected result, source (doc line). Cover, only where they apply: main path, validation, error, empty state, permission, boundary values. Where doc and code disagree, list it as a question. With a docs dir, save it as `cases.md` in the task folder. **Wait for the user's OK.**
+A table: id, case, steps or request, expected result, source (doc line). Cover, only where they apply: main path, validation, error, empty state, permission, boundary values. Where doc and code disagree, list it as a question. With a docs dir, save it as `cases.md` in the task folder (naming: `${CLAUDE_PLUGIN_ROOT}/core/rules/core-detail.md`, Docs dir). **Wait for the user's OK.**
 
 ## 3. Run
 Read only the file for each target:
@@ -24,10 +24,11 @@ Read only the file for each target:
 
 ## 4. Report
 One table: case, pass / fail / untested, evidence (output, response, screen text). Then per failure: how to reproduce, expected vs actual, likely cause (file:line if found). Report after every run; with a docs dir, also save it as `report-<hhmm>.md` there. No tool, app or access → those cases are **untested**, never pass.
-Fix nothing unless the user says so; after a fix, rerun the failed cases.
+Fix nothing unless the user says so; after a fix, rerun the failed cases (same task folder).
+An AI assistant target: also follow `${CLAUDE_PLUGIN_ROOT}/packs/be/assistant/test.md`.
 
 ## With `/codex` (deep test; Codex not ready → run it yourself as above)
-Codex adds depth where reading is needed; the runner and the browser stay yours. `codex exec` has no browser and no sign-in.
+Codex adds depth where reading is needed; the runner and the browser stay yours. Give every `codex.py` call `--task <task folder>`. `codex exec` has no browser and no sign-in.
 1. Cases (step 2): tag each `api` or `ui`; `ui` only what a screen alone shows (rendering, hidden controls, error text, multi-step flows). Add a read-only Codex job (`codex.py start --sandbox read-only`) that reads the code behind the feature and returns extra cases: edge, error, permission and data-isolation cases the doc misses. You merge them; the user approves the whole table once.
 2. Token: SSO cannot be scripted. The user signs in once per role in the built-in browser; read the token from the page storage with the browser tool and write it to `<scratch>/token-<role>` (outside the repo and the docs dir, mode 600), pass it only as an environment variable to the runner, delete the file at the end. Never print it or put it in a brief or report.
 3. `api` cases: the runner (assistant: `packs/be/assistant/test/ask.py`; otherwise `curl` as in `api.md`, or a short script) sends every case, including attack text, and saves the full request, status and response per case. Pilot 3-5 cases first (auth works, checks fire); fix the runner, not the cases. Hard checks run in the runner (must / must-not text, status, shape).

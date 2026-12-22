@@ -25,3 +25,8 @@ Extends `core.md`; nothing here repeats it.
 
 ## Corrections
 - When the user corrects you, apply it to the rest of the task. If the correction means a canon rule is wrong, say which rule and what it should say.
+
+## Docs dir
+- One date folder per day; each run gets its own `<HHmm>_<task>` folder, another task in the same session a new one; a re-test stays in its run's folder.
+- `<task>`: `<feature>[-<scope>]`, English kebab-case, max 4 words, feature as named in code, an earlier name reused; the user's own name wins.
+- A Codex job inside `/canon:check test` belongs to `test`.

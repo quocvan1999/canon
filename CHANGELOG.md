@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0 — 2026-12-22
+- The docs folder now keeps files only for /canon:check test and Codex work, under <repo>/<test|codex>/<yyyy>/<mm>/<yyyy-mm-dd>/<HHmm>_<task>/; other plans and notes stay in chat.
+- Outside /canon:check test, the assistant test keeps no cases or reports when a docs folder is set.
+
 ## 3.1.0 — 2026-12-22
 - New Flutter (GetX) pack: rules, standard CRUD module with check and scaffold scripts, feature, review and onboard flows.
 - Fixed the kit script path shown at session start when no docs folder is set.

@@ -97,8 +97,7 @@ def status(limit):
 
 
 def task_dir(args):
-    path = args.task or os.path.join(data_dir(), "codex-tmp")
-    return os.path.join(path, "codex")
+    return args.task or os.path.join(data_dir(), "codex-tmp")
 
 
 def git(cwd, *a):
@@ -279,7 +278,7 @@ def cmd_report(args):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--task", help="task folder (docs dir); Codex files go in <task>/codex/")
+    p.add_argument("--task", help="task folder (docs dir); Codex files go there")
     p.add_argument("--limit", type=int, default=80, help="refuse to start at or over this %% of either quota window")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")

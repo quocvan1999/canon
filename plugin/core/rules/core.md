@@ -8,6 +8,6 @@
 - Reuse shared components, helpers and clients as they are; never change a shared default.
 - Never read `.env*`, key stores or secrets; never hard-code hosts, keys or tokens.
 - Never discard uncommitted work; ask before destructive or irreversible actions; never route around the guard hook.
-- `docs dir` set: plans, cases, reports, prompts, notes go to `<docs dir>/<docs repo>/<yyyy>/<mm>/<yyyy-mm-dd>_<task>/` (task folder; reuse), never source; tell agents.
+- `docs dir` set: only `/canon:check test` (`test`) and Codex (`codex`) save, in `<docs dir>/<docs repo>/<type>/<yyyy>/<mm>/<yyyy-mm-dd>/<HHmm>_<task>/`, never source; tell agents.
 - Ambiguous or no precedent: ask one short question.
 - Verify with the repo's lint, typecheck, build and tests; report the real output.
