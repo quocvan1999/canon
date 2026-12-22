@@ -1,5 +1,6 @@
 {
   "title": "Flutter",
   "detect": ["pubspec.yaml"],
+  "contains": "sdk:\\s*flutter",
   "hides": ["android"]
 }

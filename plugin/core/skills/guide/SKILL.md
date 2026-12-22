@@ -9,8 +9,8 @@ disable-model-invocation: true
 Give the user this overview in chat, in their language, in under 25 lines. Read nothing else.
 
 ## What canon does
-- **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web, be), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
-- **Check hook (web, be):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
+- **Always on:** at session start canon detects the stack and injects the compact core rules, the working lanes, the stack's rules (today: web, be, flutter), the repo's kit and your saved lessons. Detail files are read only when a task needs them.
+- **Check hook (web, be, flutter):** when Claude finishes, the standard-module checks run on the modules it edited; findings are sent back once.
 - **Guard hook:** blocks reading secret files (`.env*`, key stores); asks before any push, publish, deploy, database write, destructive git or `rm -rf`.
 - **Flow:** you talk to Claude; it analyzes and asks, then shows the plan and a checklist (your one OK), `canon:builder` writes (Haiku, in parallel per module), a verify script runs lint, typecheck and tests, failures go back to the builder, `canon:code-reviewer` reviews, and Claude reports each checklist line. Small changes skip the flow; risky ones use Sonnet builders and a security review; long logs go to `canon:scout`.
 - **Lessons:** a correction that holds for other projects is saved on this machine and loaded in later sessions.
@@ -29,7 +29,7 @@ Eight commands; the work type picks one. **auto** = Claude may pick it itself, *
 ## Codex (optional)
 Add `/codex` to any request (`build the products module /codex`, `/canon:check test the assistant /codex`) and canon gives the work to Codex in the background, reviews the result from `git diff` and reports Codex tokens and quota. Without `/codex` nothing changes. Not installed, not signed in or near its quota limit: canon says so and works as usual. Sign in yourself with `codex login`; `/canon:setup codex` checks it.
 
-Only `web` and `be` have a standard so far; `flutter` and `android` use the core rules and the guard.
+`web`, `be` and `flutter` have a standard; `android` uses the core rules and the guard.
 
 ## Subagents
 `canon:builder`, `canon:scout` (cheap search and log reading), `canon:code-reviewer` (review and real checks), `canon:security-reviewer`, `canon:qa-tester`. To call one, name it in the request.

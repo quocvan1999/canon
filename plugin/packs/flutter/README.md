@@ -1,3 +1,3 @@
 # flutter
 
-Not built yet. Rules, skills, a standard module and onboarding for this stack are built on the developer side and arrive in a later canon release. Until then session start reports "no rules yet" for it; the core rules and the guard hook still apply.
+GetX CRUD standard: rules, a standard module (list, detail, form) with check and scaffold scripts, and the feature, review and onboard flows.

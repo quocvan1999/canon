@@ -133,7 +133,7 @@ def docs_line(ask, repo_dir):
         return ""
     return ('\ndocs dir: not set. Before the first working file, ask once for a folder, then run '
             'python3 "%s" --data "%s" docs "<path>" (declined: docs off)'
-            % (os.path.join(ROOT, "core", "skills", "kit", "kit.py"), DATA))
+            % (os.path.join(ROOT, "core", "skills", "setup", "kit.py"), DATA))
 
 
 def main():

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 — 2026-12-22
+- New Flutter (GetX) pack: rules, standard CRUD module with check and scaffold scripts, feature, review and onboard flows.
+- Fixed the kit script path shown at session start when no docs folder is set.
+
 ## 3.0.0 — 2026-12-21
 - Commands regrouped from 12 to 8: feature (any stack, includes the assistant), check (review, test, debug), commit, setup (onboard, kit, codex), report (usage, feedback), codex, guide, panel.
 - Add /codex to a request to run the work in Codex in the background (jobs, tokens and quota tracked; falls back to builders when Codex is missing, signed out or near its limit). /canon:report usage shows Codex quota.

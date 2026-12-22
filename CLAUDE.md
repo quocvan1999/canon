@@ -14,11 +14,11 @@ plugin/core/agents/                 builder, scout, code-reviewer, security-revi
 plugin/core/skills/                 feature (+ assistant.md: be only; rules and sample in packs/be/assistant/), check (review.md, test.md, debug.md, api.md, mobile.md), commit, setup (onboard.md, kit.md, kit.py), report (usage.md, feedback.md, usage.py), codex (+ codex.py: Codex lane worker and job log), guide, panel (/canon:panel; answered by panel.tsx). Skills dispatch on their first word and read only that mode's file.
 plugin/packs/<stack>/               pack.json (detection); rules.md (+ rules-detail.md), feature.md, review.md, onboard.md, kit-format.md
 plugin/packs/<stack>/templates/standard-module/CURRENT         names the current version
-plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, registration/, src/ (the sample)
+plugin/packs/<stack>/templates/standard-module/versions/<v>/   README, CONTRACT, BLOCKLIST, SLOTS, CHANGELOG, check_module.py, scaffold.py, registration/, src/ (the sample)
 tools/                              check.py (scans), build-docs.py (docs/index.html), release.py, bench/ (fixed tasks: cost + checks)
 .claude/skills/canon-release/     /canon-release
 ```
-Stacks: `web` and `be` (.NET) are built. `flutter`, `android` hold only `pack.json` and a README until built.
+Stacks: `web`, `be` (.NET) and `flutter` (GetX) are built. `android` holds only `pack.json` and a README until built.
 
 ## How it fits together
 - session-start detects stacks from each `pack.json`, injects `core.md` + `lanes.md` (main session) + `packs/<stack>/rules.md` + the repo's kit + lessons, and lists detail files by path. A stack without `rules.md` is reported as "no rules yet".

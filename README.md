@@ -63,7 +63,7 @@ canon/
     │   └── skills/                   feature (+ assistant.md), check (review.md, test.md, debug.md, api.md, mobile.md) tự chạy;
     │                                 commit, setup (onboard.md, kit.md, kit.py), report (usage.md, feedback.md, usage.py, effect.py),
     │                                 codex (+ codex.py: chạy Codex nền, sổ job, hạn mức), guide, panel (phải gõ)
-    └── packs/<stack>/                pack.json (cách nhận diện); web còn có rules.md, rules-detail.md,
+    └── packs/<stack>/                pack.json (cách nhận diện); web, be, flutter có rules.md, rules-detail.md,
                                       feature.md, review.md, onboard.md, kit-format.md, templates/standard-module/
 ```
 
@@ -147,7 +147,9 @@ Ngoài ra Claude Code giới hạn `additionalContext` của hook ở 10.000 ký
 4. Giữ **3 phiên bản mới nhất**; xoá bản cũ hơn. Không file nào ngoài `CURRENT` và chính template được ghi cứng số phiên bản.
 5. Typecheck lại mẫu web: dựng project nháp ngoài repo gồm mẫu, stub cho các slot và các gói ở `SLOTS.md` § 1; mẫu phải qua `tsc --strict` và `check_module.py` trên mẫu phải ra 0 lỗi. `tools/bench/run.py --setup-only` typecheck luôn mã do `scaffold.py` sinh ra.
 
-## 6. Dựng stack mới (be / flutter / android)
+Mẫu Flutter: project nháp tên `app` ngoài repo, stub cho các slot ở `SLOTS.md`; `flutter analyze` không có error/warning trên mẫu và mã do `scaffold.py` sinh ra, `check_module.py` ra 0 lỗi.
+
+## 6. Dựng stack mới (android)
 
 Bắt đầu từ dự án chuẩn mà người duy trì chỉ định (chỉ đọc; bỏ qua `.env*`, keystore, secret). Chọn một module mẫu hoàn chỉnh và các file đăng ký của nó. Thêm vào `plugin/packs/<stack>/` theo mẫu `web/`, **không cần sửa core hay `plugin.json`**:
 
