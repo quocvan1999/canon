@@ -32,4 +32,4 @@ If the diff touches a shared file (shared components, HTTP client and intercepto
 Correctness against the request; reuse of existing helpers and types; security (secrets, validation, authz, injection, XSS, prompt injection in AI features); reliability and performance (async, N+1, disposal, hook deps); hygiene (debug code, unused imports, dead code).
 
 ## Output
-**Blocker** / **Should fix** / **Nit**, each `file:line — problem — fix`, then the check results (command + result), then one line: ready / ready after fixes / needs rework. Concise, no praise, skip empty categories. Reply in the user's language; keep code and paths as they are.
+**Blocker** / **Should fix** / **Nit**, each `file:line — problem — fix`; a wrong behaviour also states how to reproduce, the wrong result and how to verify the fix. In a re-review check the reverse case of each fix. Then the check results (command + result), then one line: ready / ready after fixes / needs rework. Concise, no praise, skip empty categories. Reply in the user's language; keep code and paths as they are.

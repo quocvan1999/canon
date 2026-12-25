@@ -1,7 +1,7 @@
 # flutter: review rules
 
 ## 1. Scope
-- Staged + unstaged changes against `HEAD`, plus untracked files (read them whole). Read-only git.
+- `git diff <range>` (`<range>` from the review skill), plus, without a base, untracked files (read them whole). Read-only git.
 - `lib/`, `test/`, `pubspec.yaml`. Skip lockfiles, `build/`, generated files (`*.g.dart`), assets. Native folders: review only hand edits.
 - No changes → say so and stop. More than 60 files → riskiest first, list the rest.
 

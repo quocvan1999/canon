@@ -1,7 +1,7 @@
 # web: review rules
 
 ## 1. Scope
-- Review = staged + unstaged changes against `HEAD` (`git diff HEAD -- <file>`), plus untracked files from the status above (read them whole).
+- Review = `git diff <range> -- <file>` (`<range>` from the review skill), plus, without a base, untracked files (read them whole).
 - Web sources only (`*.ts`, `*.tsx`, `*.js`, `*.jsx`, styles). Skip lockfiles, `dist/`, `build/`, generated files, assets. Other stacks: say they were skipped.
 - No changes → say so and stop. More than 60 files → review the riskiest first and list what was skipped.
 
@@ -20,7 +20,7 @@ Confirm every hit by reading the line in the diff.
 - Shared files in the diff (shared components, HTTP client, layouts, shared hooks/utils): only opt-in additions with the old default; check every consumer.
 - Scope creep: files the task did not need → "can be removed".
 - Over-engineering: code the standard lacks → "delete". Never ask for defensive code or tests the standard lacks.
-- Correctness against the request; hook deps; no hard-coded hosts (`git diff HEAD | grep -nE 'https?://'`); no secrets; no debug logs, commented-out code or unused imports.
+- Correctness against the request; hook deps; no hard-coded hosts (`git diff <range> | grep -nE 'https?://'`); no secrets; no debug logs, commented-out code or unused imports.
 - Legacy module edited in its own style: fine; flag only mixed styles.
 - No sample for it (delete, empty state, getDetail, tests): "no sample, needs the user's OK" — not a block.
 

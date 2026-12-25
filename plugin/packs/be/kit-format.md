@@ -29,6 +29,7 @@ Location: `<canon data>/kits/be/<repo>/`. Three files plus the optional `scaffol
 
 ## Overrides
 - <rule> → <what this repo does instead> — reason: <why>.
+- (only if the team differs) new endpoint in a `Repository<T>()` module → SP-first — reason: <why>.
 
 ## Commands
 - build: `<cmd>` · test: `<cmd or none>`

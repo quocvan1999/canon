@@ -1,7 +1,7 @@
 ---
 name: check
-description: Check work: review the uncommitted changes against the stack's standard (review), test a running web, API or mobile feature against its docs (test), or find the root cause of an error, failing test or a fix that did not work (debug).
-argument-hint: "[review | test <what> [doc] [/codex] | debug <what>]"
+description: Check work: review the uncommitted changes or a branch against the stack's standard (review), test a running web, API or mobile feature against its docs (test), or find the root cause of an error, failing test or a fix that did not work (debug).
+argument-hint: "[review [base] | test <what> [doc] [/codex] | debug <what>]"
 allowed-tools: Read, Grep, Glob, Bash(git status *), Bash(git diff *), Bash(git ls-files *), Bash(git rev-parse *), Bash(git log *), Bash(python3 *check_module.py *), Bash(python3 *codex.py*)
 ---
 

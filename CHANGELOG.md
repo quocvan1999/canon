@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0 — 2026-12-25
+- `/canon:check review <base>` reviews a whole branch against its base; a wrong behaviour now comes with how to reproduce it and how to verify the fix.
+- .NET standard module 1.3.0: the check script also catches blocking async calls, swallowed exceptions, SQL built from strings, `SELECT *` and unsafe data-fix scripts, with fewer false alarms.
+- .NET assistant: an internal timeout or malformed arguments no longer break the chat turn; new rules for runtime config, prompts and background work.
+- .NET rules added for data filters, joins, workflow, uploads, one-off data fixes and handover; a new endpoint in an older repository-style module keeps that style unless the kit says otherwise.
+
 ## 3.2.0 — 2026-12-22
 - The docs folder now keeps files only for /canon:check test and Codex work, under <repo>/<test|codex>/<yyyy>/<mm>/<yyyy-mm-dd>/<HHmm>_<task>/; other plans and notes stay in chat.
 - Outside /canon:check test, the assistant test keeps no cases or reports when a docs folder is set.

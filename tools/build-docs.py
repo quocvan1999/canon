@@ -70,7 +70,7 @@ AUTO = "<strong>tự chạy</strong>"
 
 SKILL_VI = {
     "feature": "làm màn hình, module hoặc API mới theo chuẩn của stack (tự nhận diện), đưa kế hoạch file và chờ duyệt; cũng dùng cho trợ lý AI của backend .NET",
-    "check": "kiểm tra: <code>review</code> (thay đổi chưa commit, chỉ đọc), <code>test</code> (tính năng đang chạy theo tài liệu), <code>debug</code> (tìm nguyên nhân gốc của lỗi)",
+    "check": "kiểm tra: <code>review</code> (thay đổi chưa commit hoặc cả nhánh so với <code>&lt;base&gt;</code>, chỉ đọc), <code>test</code> (tính năng đang chạy theo tài liệu), <code>debug</code> (tìm nguyên nhân gốc của lỗi)",
     "codex": "giao việc cho Codex chạy nền rồi kiểm lại kết quả; xem job và hạn mức Codex (hoặc gắn <code>/codex</code> vào yêu cầu bất kỳ)",
     "commit": "stage và commit chỉ các file của việc đang làm, thông điệp gọn (không push)",
     "setup": "<code>onboard</code> (quét repo, tạo kit), <code>kit</code> (xem, xuất, nhập kit và bài học, khai báo thư mục docs), <code>codex</code> (kiểm tra Codex sẵn sàng chưa)",
@@ -97,7 +97,7 @@ def listed_rows(items, vi_map, prefix):
         text = vi_map.get(name, "")
         if read_only:
             text += " (chỉ đọc)"
-        rows.append("<tr><td><code>%s%s</code> %s</td><td>%s</td></tr>" % (prefix, E(name), badge(MANUAL if manual else AUTO), E(text)))
+        rows.append("<tr><td><code>%s%s</code> %s</td><td>%s</td></tr>" % (prefix, E(name), badge(MANUAL if manual else AUTO), text))
     return "\n".join(rows)
 
 
@@ -172,7 +172,7 @@ claude plugin install canon@canon</code></pre>
 <tr><td>Trợ lý AI của backend .NET</td><td><code>/canon:feature thêm tool tra cứu sản phẩm</code></td></tr>
 <tr><td>Sửa nhỏ</td><td>Chỉ cần nói yêu cầu.</td></tr>
 <tr><td>Sửa lỗi</td><td>Mô tả lỗi. Cần kỹ thì gõ <code>/canon:check debug</code></td></tr>
-<tr><td>Review trước khi commit</td><td><code>/canon:check review</code></td></tr>
+<tr><td>Review trước khi commit</td><td><code>/canon:check review</code>; cả nhánh: <code>/canon:check review main</code></td></tr>
 <tr><td>Commit</td><td><code>/canon:commit</code> (không push)</td></tr>
 <tr><td>Quên lệnh</td><td><code>/canon:guide</code></td></tr>
 </table>

@@ -44,10 +44,19 @@ public sealed class GetProductTool : IAgentTool
     // userId is the signed-in user from the server, never a model argument; the service checks the permission.
     public async Task<string> ExecuteAsync(Guid userId, string? argumentsJson, CancellationToken cancellationToken)
     {
-        using var arguments = JsonDocument.Parse(string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
-        if (!arguments.RootElement.TryGetProperty(IdArgument, out var value)
-            || value.ValueKind != JsonValueKind.String || !Guid.TryParse(value.GetString(), out var id))
+        Guid id;
+        try
+        {
+            using var arguments = JsonDocument.Parse(string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
+            if (arguments.RootElement.ValueKind != JsonValueKind.Object
+                || !arguments.RootElement.TryGetProperty(IdArgument, out var value)
+                || value.ValueKind != JsonValueKind.String || !Guid.TryParse(value.GetString(), out id))
+                return Error(InvalidArgument);
+        }
+        catch (JsonException)
+        {
             return Error(InvalidArgument);
+        }
 
         try
         {
@@ -55,6 +64,10 @@ public sealed class GetProductTool : IAgentTool
             // Only the fields the model needs: no ids of people, no internal or secret columns.
             return JsonSerializer.Serialize(new { product.Code, product.Name, product.Price, product.IsActive },
                 JsonOptions);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (KeyNotFoundException)
         {
@@ -64,7 +77,7 @@ public sealed class GetProductTool : IAgentTool
         {
             return Error(ForbiddenError);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
             _log.LogError(ex, "Assistant tool failed. ToolName={ToolName} UserId={UserId}", ToolName, userId);
             return Error(SystemError);

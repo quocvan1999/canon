@@ -54,7 +54,7 @@ Numbers from real sessions, not instructions. Under 10 sessions: say so and chan
 2. Fill `plugin/packs/<stack>/` mirroring `web/` (no change to core or `plugin.json`):
    - `rules.md` compact (~1,700 characters: top directive, layout, the few rules that matter most, bans) and `rules-detail.md` (everything else, by topic, no repeats).
    - `templates/standard-module/versions/1.0.0/` + `CURRENT`: the sample module (genericized, minimum code, typechecked/compiled), `CONTRACT.md` (tree, size budget, code rules, per-layer notes, file order, "no sample, ask"), `BLOCKLIST.md` + `check_module.py` (`EXTENSIONS`, `module_of`, `findings`, `notes`), `SLOTS.md`, `README.md`, `CHANGELOG.md`, `registration/`.
-   - `feature.md`, `review.md` (uncommitted diff only, read-only git), `onboard.md`, `kit-format.md`, modelled on the web ones.
+   - `feature.md`, `review.md` (diff of the skill's `<range>`, read-only git), `onboard.md`, `kit-format.md`, modelled on the web ones.
    - `pack.json`: `title`, `detect` (file-name patterns), `contains` (optional regex the matched file must match), `hides` (stacks it suppresses).
 3. Genericize every name; run the scan below.
 4. Update the pack's README, this map and `tools/build-docs.py` status rows.

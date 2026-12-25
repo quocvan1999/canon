@@ -18,7 +18,7 @@ Give the user this overview in chat, in their language, in under 25 lines. Read 
 ## Commands
 Eight commands; the work type picks one. **auto** = Claude may pick it itself, **manual** = runs only when typed:
 - `/canon:feature <what>` (auto): build in any stack (detected), from its standard, file plan first; also the AI assistant of a .NET backend.
-- `/canon:check [review | test <what> [doc] | debug <what>]` (auto): review the uncommitted changes (read-only), test a running web screen, API or mobile app against its docs, or find the root cause of an error.
+- `/canon:check [review [base] | test <what> [doc] | debug <what>]` (auto): review the uncommitted changes, or a branch against its base (read-only), test a running web screen, API or mobile app against its docs, or find the root cause of an error.
 - `/canon:commit` (manual): commit only the task's files; never push.
 - `/canon:setup [onboard | kit | codex | ui]` (manual): create the repo's kit; list, export, import kits and lessons, set the docs dir (`kit docs <path>`); check Codex; install the UI test runner.
 - `/canon:report [usage | feedback]` (manual): tokens, cost and Codex quota with a report to send back; or a sanitized feedback block, filed as a GitHub Issue only after you approve.

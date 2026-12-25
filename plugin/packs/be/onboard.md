@@ -22,7 +22,7 @@ Kit format, field by field: `kit-format.md` beside this file (read it before ste
 Read `<canon root>/packs/be/templates/standard-module/CURRENT` and that version's `SLOTS.md`, `CONTRACT.md` § 0.
 - Every slot → the real type, namespace and file, or `none` (with the closest equivalent if one exists).
 - Where new features go (controllers, interfaces, implementations, DTOs, SQL), and where the permission codes and DI registrations live. SQL objects the SPs rely on (permission function, account table).
-- Overrides: only where this repo must differ from the standard, each with its reason (e.g. lists return the envelope from the service; the middleware maps permission errors differently). Never override the top directive.
+- Overrides: only where this repo must differ from the standard, each with its reason (e.g. lists return the envelope from the service; the middleware maps permission errors differently, new endpoints in `Repository<T>()` modules must be SP-first). Never override the top directive.
 - Deviations: features or files that differ from the standard and must not be copied (oversized partials, LINQ lists, cache use, fix scripts).
 - Core files the repo forbids editing (read from its standard).
 - `scaffold.json` (format in `kit-format.md`): folders and namespaces of the controller, interface, service, request, response and SQL, plus the namespaces of `IUserService` and the base controller, when they differ from the sample. Check each against real files.

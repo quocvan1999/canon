@@ -1,7 +1,7 @@
 # be: review rules
 
 ## 1. Scope
-- Review = staged + unstaged changes against `HEAD` (`git diff HEAD -- <file>`), plus untracked files from the status above (read them whole).
+- Review = `git diff <range> -- <file>` (`<range>` from the review skill), plus, without a base, untracked files (read them whole).
 - Backend sources only (`*.cs`, `*.sql`, project files). Skip `bin/`, `obj/`, migrations, generated files, lockfiles. `appsettings*.json` and other secret files: never read or print. Other stacks: say they were skipped.
 - No changes → say so and stop. More than 60 files → review the riskiest first and list what was skipped.
 
@@ -17,12 +17,15 @@ For each touched feature: new CRUD feature → compare with `STD/src/`; other co
 ## 4. Checks
 Confirm every hit by reading the line in the diff.
 - `BLOCKLIST.md` § 1 (A for C#, B for SQL); the § 2 script runs in step 5.
-- Business meaning: read the ticket/spec in the request; passing build is not approval. Missing context → ask only the point that decides the result.
+- Business meaning: read the ticket/spec in the request; a passing build is not approval and does not prove that an SP, column or config row exists. Missing context → ask only the point that decides the result.
 - SP ↔ C#: parameters, result-set order, aliases and nullability match the DTO; list, detail, options and export share one source and filter; total is after the filter and before paging.
 - Writes: permission, state check, transaction, soft delete, audit fields; concurrent or repeated requests do not double-apply.
+- Data: `rules-detail.md` SQL and workflow sections (GET without side effects, no fallback source, joins keep the row count, success only after commit).
+- Boundary cases that apply: page past the end, zero rows, combined filters, overnight or fractional-day dates, two users on one step, a repeated request, a batch with one bad id.
+- Changed response fields (for example an id that can now be null): check the clients that read them.
 - Shared files in the diff (base classes, middleware, shared helpers, shared SPs): only additive, opt-in changes; core files untouched; check every consumer.
 - Scope creep: files the task did not need → "can be removed". Over-engineering: abstractions, wrappers, generic executors, caches or tests the standard lacks → "delete". Never ask for defensive code the standard lacks.
-- Secrets and hosts: `git diff HEAD | grep -nE 'https?://|password|secret|Server='` on added lines; none in code or SQL.
+- Secrets and hosts: `git diff <range> | grep -nE 'https?://|password|secret|Server='` on added lines; none in code or SQL.
 - Assistant code in the diff: apply `<canon root>/packs/be/assistant/rules.md`.
 - Legacy feature edited in its own style: fine; flag only mixed styles.
 - No sample for it (export, import, workflow, job): "no sample, needs the user's OK" — not a block.
